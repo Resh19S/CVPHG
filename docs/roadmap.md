@@ -556,6 +556,24 @@ lead-time clips raises the chance that one wins by luck.
   false-alarm rate — the guarantee needs exchangeable samples and video
   windows are strongly dependent.
 
+**Update 2026-11-20 — idea B built (arm `distill`).** Proposed
+independently by Hith as "teacher-student / knowledge distillation". Teacher
+= same stage model with bidirectional GRUs, whole-clip-mean referencing and
+the exact forward-backward smoother, trained 20 epochs with MIL +
+self-anticipation on the official-train clips. Its smoothed stage
+posteriors on the training clips are cached on Drive and become soft
+targets for the student. Student = architecturally identical to `full`
+(causal, clip-referenced, forward filter); loss = MIL + distillation
+(cross-entropy to the teacher posterior, every window, riot and normal
+videos), self-anticipation off. Verified locally: smoother matches
+brute-force path enumeration (error 2e-16); teacher output unchanged by
+batch padding; student output on past windows unchanged when future
+windows change; teacher cache reused after a simulated disconnect.
+Synthetic run only — no real result. Known limit: the teacher labels the
+same training clips it was fit on (no cross-fitting), so its targets may
+be over-confident. Hith's other suggestions (10-30 min horizon, GAN) are
+recorded in the 2026-11-20 conversation notes, not built.
+
 Suggested order once the first real table exists: D's pre-test (free),
 then B, then C, then A.
 

@@ -877,6 +877,60 @@ claim for `full`: open, pending the threshold-sweep comparison.
 
 ---
 
+## 2026-11-30 — [PARTIAL REAL RESULT] Early warning at matched false-alarm rate (Step 9 sweep) — `full` is ONE seed only
+
+Notebook Step 9 (commit d3e9f93): for each saved checkpoint, the threshold is
+set so that exactly 2/5/10/15/20% of the 300 **test** normal videos ever
+alarm (an oracle threshold, fine for comparing arms, not a deployment
+number). The 25 first onsets are scored at that threshold. Paired
+bootstrap over onsets (each onset's early rate averaged over seeds, 5000
+resamples).
+
+**Caveat that governs everything below:** `full` seeds 1-2 have no saved
+weights (they ran on the old notebook, which only saved seed 0), so `full`
+is seed 0 alone. Its "± 0.000" is a single model, not stability.
+baseline, ordinal_abs, distill: 3 seeds.
+
+| normal videos alarming | baseline early | ordinal_abs | full (seed 0) | distill |
+|---|---|---|---|---|
+| 2% | 0.267 ± .019 | 0.333 ± .068 | 0.360 | 0.347 ± .050 |
+| 5% | 0.267 ± .019 | 0.293 ± .105 | 0.400 | 0.213 ± .050 |
+| 10% | 0.267 ± .019 | 0.187 ± .019 | 0.360 | 0.147 ± .019 |
+| 15% | 0.267 ± .019 | 0.187 ± .019 | 0.400 | 0.187 ± .038 |
+| 20% | 0.280 | 0.200 | 0.360 | 0.200 ± .033 |
+
+Premature at the same levels: baseline 0.08-0.12; full 0.00 / 0.00 / 0.04 /
+0.08 / 0.20; ordinal_abs 0.09-0.43; distill 0.09-0.39.
+
+Difference vs baseline (95% bootstrap over the 25 onsets):
+- full: +0.093 [-0.053, +0.240] at 2%, +0.133 [-0.040, +0.293] at 5%,
+  +0.093 [-0.053, +0.240] at 10%, +0.133 [+0.027, +0.267] at 15%,
+  +0.080 [-0.067, +0.240] at 20%. That is about +2 to +3 onsets out of 25.
+- distill: -0.120 [-0.227, -0.040] at 10% (worse than baseline); other levels
+  include 0.
+- ordinal_abs: every interval includes 0 (marginally at 20%).
+
+**What this licenses.**
+- At equal false-alarm rates, `full` seed 0 gives early warning on 9-10 of
+  25 onsets vs ~7 for the baseline, consistently across all five levels,
+  and with **fewer** premature alarms than the baseline at 2-10%
+  (0-1 vs 2-3 onsets). So the @cal gap of 2026-11-30 was not only from `full`
+  alarming more.
+- The gain is not statistically established: the interval excludes 0 at
+  only 1 of 5 levels, and those 5 tests are not independent; with 5 looks,
+  one marginal exclusion is weak evidence. It is also one seed against
+  three, and the bootstrap ignores seed variance for `full`.
+- `distill` and `ordinal_abs` show no gain over the baseline at matched
+  false alarms; distill is worse at 10%.
+- The thresholds are set on test normals, so these numbers are optimistic
+  in absolute terms for every arm equally.
+
+**Status:** partial. Next: the notebook now retrains `full` seeds 1-2 once
+to save their weights (Step 9, first cell; on CPU they should reproduce the
+CSV rows exactly), then re-run the sweep with 3 seeds for every arm.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

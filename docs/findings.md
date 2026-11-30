@@ -817,6 +817,66 @@ normal-video alarm rate can support an early-warning claim.
 
 ---
 
+## 2026-11-30 — [REAL RESULT] All four arms, 3 seeds: teacher–student `distill` does not help; `full` vs baseline still not a matched comparison
+
+Same split and evaluation as 2026-11-18 (852 / 132 / 401 clips, 300 test
+normals, lead-time n = 25 first onsets). Arms baseline, ordinal_abs, full,
+distill, 3 seeds each, from the resumable notebook (commit 1aefd8a). The
+`full` numbers equal the 2026-11-18 run. The teacher's offline line (the
+smoother's own early/premature scores) was not pasted back, so the teacher
+itself is unchecked.
+
+| metric (mean ± std, 3 seeds) | baseline | ordinal_abs | full | distill |
+|---|---|---|---|---|
+| frame AP | 0.962 ± .004 | 0.962 ± .002 | 0.953 ± .002 | 0.961 ± .003 |
+| early @0.5 | 0.280 ± .033 | 0.267 ± .050 | 0.387 ± .050 | 0.187 ± .038 |
+| premature @0.5 | 0.080 | 0.280 ± .113 | 0.147 | 0.307 |
+| late / miss @0.5 | 0.587 / 0.053 | 0.387 / 0.067 | 0.413 / 0.053 | 0.413 / 0.093 |
+| normal videos alarming @0.5 | 0.026 | 0.046 | 0.122 ± .053 | 0.050 |
+| calibrated threshold | 0.050 ± 0 (floor) | 0.200 | 0.596 ± .350 | 0.193 |
+| early @cal | 0.267 ± .019 | 0.200 ± 0 | 0.360 ± 0 | 0.160 ± .033 |
+| median lead @cal (s) | 13.5 | 10.2 | 7.6 | 16.3 |
+| premature @cal | 0.093 | 0.400 | 0.147 | 0.347 |
+| normal videos alarming @cal | 0.036 | 0.089 | 0.110 | 0.086 |
+| alarm AUC near / far / far-YT | .883 / .758 / .759 | .949 / .840 / .813 | .853 / .688 / .690 | .881 / .732 / .728 |
+| escalation AUC near / far | — | .949 / .841 | .776 / .654 | .561 / .617 |
+
+Raw-feature probe unchanged: near 0.931 / far 0.830 (YouTube 0.921 / 0.809).
+
+**What this licenses.**
+- **`distill` is worse than `full` on the target metric.** Early warning
+  @cal 0.16 (4 of 25 onsets) vs 0.36 (9 of 25), with premature @cal 0.35 vs
+  0.15. Its amber channel carries almost no onset information (escalation
+  AUC near 0.56, about chance), so the student's warnings come from the
+  critical pathway firing early, not from an amber stage. Fewer normal-video
+  alarms than `full` (0.05 vs 0.12 @0.5), but not fewer than the baseline.
+  Cause unknown: candidates are (a) the teacher's smoothed posteriors put
+  little or misplaced amber mass, (b) training the student on teacher targets
+  from the same clips the teacher fit (no cross-fitting) passes on an
+  over-confident teacher, (c) removing self-anticipation removed the only
+  signal that shaped ε. Not separable without the teacher's offline line and
+  a look at its posteriors.
+- **`full` vs baseline is still not matched.** The baseline's calibrated
+  threshold hit the 0.05 floor in all 3 seeds and still alarmed on only 3.6%
+  of normal videos, against 11% for `full`. So @cal compares 0.27 early
+  warning at 3.6% FA to 0.36 at 11% FA. The 0.36 vs 0.27 gap is about 2
+  onsets out of 25, and `full` pays roughly 3x the false-alarm rate for it.
+  No claim that `full` gives better early warning at equal false-alarm cost
+  is supported. Needed: early warning vs normal-video FA swept over
+  thresholds for every arm (a curve, read from saved checkpoints, no
+  retraining).
+- **ordinal_abs** reaches the highest near AUC (0.95) but also the highest
+  far AUC (0.84, above the raw probe's 0.83) and 40% premature @cal: it
+  separates riot videos from normal ones early, which is the shortcut, not
+  a precursor.
+- `full` remains the only arm whose far AUC (0.69) is clearly below the raw
+  probe and baseline (0.76), i.e. the least driven by whole-video content.
+
+**Status:** distill as built: negative result (3 seeds). Early-warning
+claim for `full`: open, pending the threshold-sweep comparison.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

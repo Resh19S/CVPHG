@@ -274,6 +274,53 @@ is verified. The real-data run is next. We have a fair test set up, and
 we already know the early-warning part can only be judged on about 25
 clips."
 
+### Test 10 — the green/amber/red model on real footage (Nov 17 – Dec 3, 2026)
+
+*(Details and exact numbers: `findings.md`, entries 2026-11-17 to
+2026-11-30.)*
+
+**What we ran:** four versions side by side, each trained three times
+(three "seeds") so one lucky run can't fool us:
+- **baseline** — plain version, no clever parts.
+- **ordinal_abs** — adds the green → amber → red ordering.
+- **full** — our design: the ordering, plus the amber signal only looks
+  at how the video *changes* compared with its own earlier footage.
+- **distill** — Hith's teacher–student idea: a "teacher" that is allowed
+  to watch the whole video (past and future) trains a "student" that only
+  sees the past, like a live system.
+
+**What we found, in plain words:**
+- All four spot riots very well once they are happening (about 96%
+  frame-level score). That part was never in doubt.
+- Early warning is the hard part. With only 25 riots that have calm
+  footage before them, one riot = 4 percentage points.
+- **The fair test:** we set every model so it raises the same number of
+  false alarms on calm videos, then counted early warnings. At equal
+  false alarms, **full** warned early on about 9–10 of 25 riots versus
+  about 7 for the baseline, at every false-alarm level we tried, and it
+  fired "way too early" less often than the baseline.
+- **But** that comparison used only one of full's three trained copies
+  (the other two weren't saved by an older notebook), and the gap
+  (+2 to +3 riots) is only clearly beyond luck at one of five levels.
+  So: **encouraging, not proven.**
+- **Teacher–student (distill) did not help** — it was worse than full,
+  and at one false-alarm level clearly worse than even the baseline.
+  Its amber signal stopped carrying information. Tested properly on
+  three seeds, so this is a real negative result.
+- **ordinal_abs** looks great near the riot but mostly by recognising
+  "this is a riot-type video" long before anything happens — a shortcut,
+  not genuine early warning.
+- A caution that applies to everything: even a simple model can tell
+  riot videos from calm ones long before the riot starts (they are
+  filmed differently). So early-warning numbers on this dataset are never
+  purely "seeing the build-up". full is the model least affected by this.
+
+**How to say it out loud:** "Our model gives earlier warnings than the
+plain version at the same false-alarm rate — about two or three more
+riots out of 25 — and fires too early less often. That's consistent but
+not yet proven; we're confirming it on two more trained copies. The
+teacher–student idea was tested and didn't help."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a
@@ -290,14 +337,17 @@ clips."
 
 ### Next things to actually do
 
-*(Updated 2026-11-16 — the older list here was about the previous
-design and is finished or set aside.)*
+*(Updated 2026-12-03.)*
 
-1. Finish preparing the per-second features for the remaining clips
-   (all the calm test clips, plus enough calm training clips).
-2. Run the new green/amber/red model on the real footage and read the
-   side-by-side table: plain version vs. each new part.
-3. Only then decide what we can claim, and write it down with the
-   "25 clips" caveat attached.
+1. Retrain full's two missing copies on Colab (CPU, about 1–2 hours
+   each), then re-run the fair same-false-alarm comparison with all
+   three copies. This decides whether "full warns earlier" is real.
+2. If it holds: write it up with the "25 clips" caveat attached.
+   If not: the early-warning claim is dropped and we say so.
+3. Ideas waiting (none built): long footage to test minutes-ahead
+   warning (Hith's 10–30 min point; this dataset's clips are too short),
+   a "train in simulation, test on real" approach, Hith's GAN idea once
+   he has a concrete design, and a free check of whether crowds show
+   "critical slowing down" before riots.
 4. Still open from long ago, not urgent: the zero-shot model's
    "fighting" wording problem was never fixed.

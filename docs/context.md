@@ -108,6 +108,27 @@ riot test clips have more than 5 s of calm footage before the riot
 (59 start mid-riot), and riot clips are 95% YouTube while normal clips
 are about half movies.
 
+**Update 2026-12-03 — real results exist; where things stand.** The
+model has run on real XD-Violence (official split, 3 seeds per arm;
+`docs/findings.md` 2026-11-17 to 2026-11-30). Detection of riots in
+progress is strong for every arm (~0.95-0.96 frame AP). The early-warning
+claim for the `full` arm is **open**: at matched false-alarm rates it
+warns early on ~2-3 more of the 25 eligible onsets than the baseline, but
+only one of its three seeds had saved weights, so this is being
+re-checked. The teacher-student variant (`distill`) was a negative result.
+
+**How runs happen (workflow, not obvious from the code):** all real
+training/evaluation runs in Google Colab on Hith's subscription account,
+against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus
+a My Drive shortcut named `CVPHG`). Features: `CVPHG/sliding_window_features/`
+(1385 clips, done). Outputs/checkpoints: `CVPHG/escalation_runs/`. The
+notebook `notebooks/escalation_stage_model.ipynb` is resumable (skips runs
+already in its CSV, saves weights per seed). Claude prepares/edits the
+notebook in this repo; the user uploads it to Colab, runs it, and pastes
+the printed output back. CPU training was exactly reproducible across
+runs; GPU (L4 preferred when T4 is unavailable) is faster but not
+bit-identical.
+
 ## XD-Violence status
 
 **Status as of 2026-09-18: riot (B4) class obtained. Normal/negative class

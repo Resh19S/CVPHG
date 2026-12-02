@@ -577,6 +577,28 @@ recorded in the 2026-11-20 conversation notes, not built.
 Suggested order once the first real table exists: D's pre-test (free),
 then B, then C, then A.
 
+**Update 2026-12-03 — B tested on real data: negative.** `distill`, 3 seeds
+(`docs/findings.md`, 2026-11-30): early warning @cal 0.16 vs `full` 0.36,
+amber channel near chance (escalation AUC near 0.56); at matched
+false-alarm rate it is no better than the baseline and worse at 10%. Not
+pursued further unless a diagnosis (teacher's own offline scores,
+cross-fitted teachers, keeping self-anticipation in the student) gives a
+specific reason to retry. Remaining order: finish the 3-seed matched-FA
+comparison of `full` vs baseline first (the open early-warning claim),
+then D's pre-test, C, A.
+
+Also still open from the 2026-11-20 discussion, none built:
+- Hith: a 10-30 min warning horizon. Not testable on XD-Violence (clips
+  are minutes long, calm lead-ins mostly < 1 min); needs long real
+  footage first.
+- Sim-to-real: train on simulated long crowd build-ups (agent-based,
+  e.g. Epstein PNAS 2002), transfer in crowd-measurement space
+  (density/speed/disorder), test on real long footage. Precedent: GCC
+  synthetic crowds from GTA V (Wang et al., CVPR 2019). First step is a
+  search for real long crowd/riot footage to test on.
+- Hith: a GAN. Waiting for his concrete design; not prejudged. Nearest
+  existing data point: the `full_adv` arm (adversarial source removal).
+
 ## Status
 
 Nothing above has been run or approved for compute spend — check with

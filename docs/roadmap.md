@@ -9,6 +9,74 @@ done here.*
 
 ---
 
+## Plan agreed 2026-12-03 — longer warnings for a live camera (Hith's direction)
+
+**Goal as stated by the user:** a live camera (e.g. at a concert) that alerts
+security 10 / 30 / 50+ seconds before a riot, early enough to walk over.
+Hith: drop distill/GAN, improve `full`; aim for warnings ~40-50% of the
+calm period ahead (10 s clip, riot at 8 s -> warn by ~4 s; 10 min clip ->
+20-60 s ahead); a 40-50% hit rate at useful lead times is worth having,
+perfection is not the target.
+
+**Order:**
+1. Retrain `full` seeds 1-2 (cell already in Step 9), rerun the matched
+   false-alarm sweep on 3 seeds. Decides whether `full` is the right base.
+2. Add a lead-time curve from saved checkpoints: share of onsets warned at
+   least 5/10/20/30/60 s ahead at fixed false alarms per hour of normal
+   footage (plus Hith's "% of calm period" version). Absolute seconds are
+   the primary number, because a live feed has no clip end.
+3. Get onsets for more riot clips (below), then train `full` for longer
+   horizons.
+
+**Data research 2026-12-03 (web search only; nothing downloaded or
+verified hands-on):**
+- **HIVAU-70k** (Holmes-VAU, CVPR 2025, arXiv 2412.06171): event-level
+  segments for XD-Violence and UCF-Crime videos, reportedly including the
+  training splits. If its XD-Violence events cover the 384 *train* riot
+  clips, we get onsets there without hand-labelling, and a tuning set
+  separate from the 25 test onsets. Check first: coverage of B4 train
+  clips, format, how events were marked (paper mentions manual event
+  identification + LLM summaries), licence.
+- **UCA** (UCF-Crime Annotation, CVPR 2024, github Xuange923/UCA-dataset):
+  0.1 s start/end times for 1,854 UCF-Crime videos (long CCTV, fixed
+  cameras, closer to a deployed camera). UCF-Crime has fights/vandalism/
+  arson etc. but no riot class.
+- **MSV-PG** (Frontiers in Computer Science 2024): ~1,400 videos, classes
+  large peaceful gathering / large violent gathering / fighting / natural.
+  The only peaceful-crowd video set found. Available on request from the
+  corresponding author (HBKU). Clip lengths not known.
+- **NWPU Campus** (CVPR 2023): the first video-anomaly *anticipation*
+  benchmark; campus scenes, not crowds; horizons reported elsewhere as
+  0.5-3 s.
+- **CCTV-Fights / NTU** (1,000 videos with start/end of each fight; academic,
+  no redistribution) and **DVD** (500 videos, frame-level labels, includes
+  protests turning violent).
+- No public dataset found of long (minutes-hours) crowd/protest footage with
+  annotated violence onsets. That would have to be built (e.g. long
+  livestreams), with licensing/ethics review.
+
+**Closest prior work (read the README only):**
+- `nathangamache/violence_anticipation` (VA30, solo capstone, not
+  peer-reviewed, one seed, linear probe): warns 30 s+ ahead on 22.7%
+  [13.7, 38.8] of fights at ~0.7 false alarms/h, 36% at ~2.6/h (fights with
+  >= 30 s calm, from XD-Violence + UCF-Crime + UBI-Fights). But the author
+  reports the score is flat with time to onset, pre-fight seconds score no
+  higher than calm seconds in the same video (AUROC 0.40-0.48), and a
+  first-frame-only score reaches 0.82: "no evidence that it sees the
+  build-up." Same shortcut we found. Its benchmark definitions (onsets,
+  folds) are public; videos are not.
+- arXiv 2609.40014 ("Can We Anticipate Violence?", Sep 2026): pre-incident
+  risk from XD-Violence (face + audio + pose), 443 samples. Not read
+  (arxiv.org blocked from this session); numbers unknown.
+
+**Feasibility read (opinion, not a result):** warnings tens of seconds ahead
+on a fraction of riots look achievable *as numbers*, but on current data
+they would mostly come from recognising risky scenes, not from seeing an
+escalation build up. A claim about build-up needs the within-video test
+(pre-onset vs far-from-onset seconds of the same riot video) to pass.
+
+---
+
 ## Up next — escalation-stage prediction pivot (decided 2026-11-09, current top priority)
 
 **Why:** PI review of the fusion-architecture work said the architecture

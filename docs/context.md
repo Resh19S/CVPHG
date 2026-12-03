@@ -117,6 +117,14 @@ warns early on ~2-3 more of the 25 eligible onsets than the baseline, but
 only one of its three seeds had saved weights, so this is being
 re-checked. The teacher-student variant (`distill`) was a negative result.
 
+**Update 2026-12-03 (plan) — longer warnings for a live camera.** Per Hith:
+drop distill/GAN, improve `full`, and aim for warnings tens of seconds
+ahead (live-camera use case: alert security in time to act), accepting
+partial hit rates. Order: confirm `full` on 3 seeds -> measure lead-time
+curve in absolute seconds -> get onsets for more riot clips (HIVAU-70k
+lead) -> train for longer horizons. Data search and feasibility notes:
+`docs/roadmap.md`, "Plan agreed 2026-12-03".
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

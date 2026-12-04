@@ -321,6 +321,26 @@ riots out of 25 — and fires too early less often. That's consistent but
 not yet proven; we're confirming it on two more trained copies. The
 teacher–student idea was tested and didn't help."
 
+### Update 2026-12-04 — retraining full's two missing copies
+
+- Both copies retrained and saved overnight. The fair comparison didn't
+  run yet (Colab disconnected), but nothing needs retraining again.
+- Surprise: the retrained copies did **not** match the old numbers. One
+  warned early on 7 riots instead of 11, the other on 10 instead of 8.
+  Most likely cause: a small change to the first few training rounds made
+  when the teacher-student version was added. Lesson: one trained copy's
+  early-warning number can swing by 3-4 riots out of 25 from tiny details,
+  so only the 3-copy comparison counts.
+- Added a new chart to the notebook: "what share of riots get at least
+  5 / 10 / 20 / 30 / 60 seconds of warning, at 1, 2 or 5 false alarms per
+  hour", plus a test of whether the score actually rises just before the
+  riot inside the same video. Tested on fake data; works.
+
+**How to say it out loud:** "We retrained the missing copies; they came
+out noticeably different from the originals, which tells us single runs
+are noisy. Next run gives the fair 3-copy comparison and, for the first
+time, how many seconds of warning we actually get."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

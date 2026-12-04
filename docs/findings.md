@@ -931,6 +931,65 @@ CSV rows exactly), then re-run the sweep with 3 seeds for every arm.
 
 ---
 
+## 2026-12-04 — [PARTIAL REAL RESULT] `full` seeds 1-2 retrained to save weights: they do NOT reproduce the 2026-11-18 rows
+
+Colab, Step 9 first cell (notebook at commit 724f1c2), `full` seeds 1 and 2
+retrained because their weights were never saved. Runtime type not
+recorded in the pasted output. The session disconnected after both
+checkpoints were saved, so the Step 9 sweep has not run yet.
+
+| | frame AP (old CSV -> retrained) | early @0.5 | normal-video FA @0.5 | epoch kept |
+|---|---|---|---|---|
+| full seed 1 | 0.9534 -> 0.9625 | 0.440 -> 0.280 | 0.140 -> 0.047 | 13 |
+| full seed 2 | 0.9555 -> 0.9641 | 0.320 -> 0.400 | 0.050 -> 0.097 | 22 |
+
+**Why they differ (likely cause, found by reading the code; not confirmed
+by a controlled rerun):** commit 1aefd8a (distill arm) changed the loss so
+the self-anticipation term is not computed at all during warm-up
+(`if sched > 0 and ...`). Before, it was computed and multiplied by 0, so
+the escalation pathway got a zero gradient and AdamW still applied weight
+decay to it each step; now it gets no gradient and is skipped. Same seed,
+different trajectory from epoch 9 on. The old seed-0 checkpoint was trained
+before that change; seeds 1-2 now after it. (If the runtime was GPU,
+non-determinism would add to this.)
+
+**What this licenses.**
+- Two trainings of the same arm and seed that differ only in a warm-up
+  detail move early warning @0.5 by 4 onsets out of 25 (seed 1: 11 -> 7)
+  and normal-video alarms by 2-3x. Single-model early-warning numbers on
+  this dataset are fragile; the matched-FA sweep over 3 seeds is the only
+  comparison worth reading.
+- The `full` rows for seeds 1-2 in `escalation_results_per_seed.csv` now
+  describe models whose weights do not exist. Steps 9-10 use the saved
+  (retrained) checkpoints. The 2026-11-18 and 2026-11-30 tables are left
+  as they were (they describe the old models).
+- Frame AP is slightly higher for the retrained copies (0.963-0.964 vs
+  0.953-0.956); not a meaningful change.
+
+**Status:** partial. Next: rerun Steps 0-6, then 9 and the new Step 10 (no
+training).
+
+---
+
+## 2026-12-04 — [MECHANICS CHECK] Step 10 (lead-time curve + within-video build-up test) runs on synthetic clips
+
+Not a research result. Local CPU, synthetic clips in the real `.npz`
+schema (390 clips, 32+32-d features, riot direction after onset, a planted
+15 s ramp before onset in ~70% of riot clips with enough calm), arms
+baseline and full, 2 seeds, 6 epochs. The whole notebook ran top to bottom
+including resume, Step 9 and Step 10.
+
+Checked: thresholds for 1/2/5 false alarms per hour land at or just under
+target (0.72 / 1.80 / 4.67 per hour actual, limited by one episode =
+0.36/h on 2.8 h of synthetic normal footage); per-L eligibility counts
+shrink as L grows; the build-up test picks up the planted ramp in `full`'s
+amber channel (within-video AUROC 0.68 vs 0.58-0.60 for the alarm score).
+Absolute numbers are meaningless (tiny training).
+
+**Status:** mechanics only.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

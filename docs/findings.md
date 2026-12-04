@@ -990,6 +990,84 @@ Absolute numbers are meaningless (tiny training).
 
 ---
 
+## 2026-12-04 — [REAL RESULT] How far ahead (Step 10): at fixed false alarms per hour, `full` gives NO more warning than the baseline; 30 s+ is unmeasurable on this test set
+
+Notebook Step 10 (commit c95e5ff), all four arms x 3 seeds from saved
+checkpoints (`full` seeds 1-2 are the 2026-12-04 retrained models, seed 0
+the original). Thresholds set on the 300 **test** normal videos (14.5 h) so
+that alarm episodes are 1 / 2 / 5 per hour (actual 0.97 / 1.93 / 4.97):
+oracle, equal for every arm, optimistic in absolute terms. "Warned >= L s"
+= the alarm still on at the onset was raised at least L s before it (no
+30 s premature cap). Each L only counts onsets with >= L s of calm, so the
+columns have different n and are not cumulative. The Step 9 output of the
+same session was not pasted back yet.
+
+Share of first onsets warned at least L s ahead (mean ± std, 3 seeds):
+
+| FA/h | arm | >=0s (25) | >=5s (25) | >=10s (16) | >=20s (11) | >=30s (8) | >=60s (2) | >=40% calm | on from start |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | baseline | .36 ± .03 | .24 ± .00 | .29 ± .03 | .06 ± .04 | 0 | 0 | .27 ± .02 | .08 |
+| 1 | ordinal_abs | .43 ± .07 | .21 ± .05 | .23 ± .11 | .15 ± .04 | 0 | 0 | .32 ± .06 | .11 |
+| 1 | full | .35 ± .04 | .15 ± .04 | .15 ± .03 | .06 ± .04 | 0 | 0 | .19 ± .02 | .05 |
+| 1 | distill | .47 ± .05 | .29 ± .02 | .35 ± .03 | .18 ± .00 | .04 ± .06 | 0 | .41 ± .02 | .15 |
+| 2 | baseline | .37 ± .04 | .27 ± .02 | .29 ± .03 | .06 ± .04 | 0 | 0 | .27 ± .02 | .11 |
+| 2 | ordinal_abs | .51 ± .08 | .32 ± .03 | .31 ± .05 | .18 ± .00 | .04 ± .06 | 0 | .40 ± .06 | .23 |
+| 2 | full | .41 ± .02 | .21 ± .02 | .23 ± .06 | .09 ± .00 | 0 | 0 | .20 ± .03 | .07 |
+| 2 | distill | .49 ± .02 | .33 ± .02 | .38 ± .00 | .24 ± .04 | .12 ± .00 | 0 | .43 ± .02 | .32 |
+| 5 | baseline | .39 ± .02 | .32 ± .06 | .31 ± .00 | .06 ± .04 | 0 | 0 | .29 ± .04 | .12 |
+| 5 | ordinal_abs | .60 ± .11 | .39 ± .09 | .42 ± .11 | .24 ± .09 | .17 ± .16 | 0 | .49 ± .10 | .41 |
+| 5 | full | .49 ± .08 | .27 ± .05 | .27 ± .06 | .12 ± .04 | 0 | 0 | .24 ± .07 | .08 |
+| 5 | distill | .52 ± .00 | .33 ± .02 | .40 ± .03 | .24 ± .04 | .12 ± .00 | 0 | .45 ± .02 | .35 |
+
+(>=50% calm column: within 0.00-0.08 of the >=40% column for every arm.)
+
+Build-up test (no threshold; same riot video, last 10 s before onset vs
+calm > 20 s before onset; the 8 onsets with >= 30 s calm):
+
+| arm | score | AUROC | clips rising (of 8) | mean rise |
+|---|---|---|---|---|
+| baseline | alarm | 0.653 ± .044 | 3.3 | +0.132 |
+| ordinal_abs | alarm / esc | 0.695 ± .031 / 0.685 ± .024 | 4.3 / 4.3 | +0.080 / -0.001 |
+| full | alarm / esc | 0.698 ± .042 / 0.663 ± .019 | 5.7 / 5.0 | +0.298 / +0.156 |
+| distill | alarm / esc | 0.700 ± .033 / 0.504 ± .028 | 4.7 / 3.7 | +0.076 / +0.040 |
+
+**What this licenses.**
+- **No lead-time advantage for `full` at matched false alarms per hour.**
+  At >= 5 s and >= 10 s it is at or below the baseline at every level
+  (e.g. 1/h: 0.15 vs 0.24 at >= 5 s, about 2 onsets of 25). This conflicts
+  with the 2026-11-30 Step 9 picture (full ahead at matched share of
+  normal *videos* alarming, seed 0 only). Two things changed at once: the
+  false-alarm measure (episodes per hour vs videos ever alarming) and
+  `full` seeds 1-2 (retrained models). Which one removes the gap is not
+  separable until the Step 9 output of this session is read.
+- **The arms that warn longest do it mostly by recognising the scene.**
+  distill and ordinal_abs lead at >= 20-30 s and on the ">= 40% of calm"
+  measure, but their alarm is already on in the first calm window for
+  15-41% of onsets. Removing those onsets (they count as ">= 40%" by
+  construction) leaves roughly 0.08-0.26 for every arm, no consistent
+  winner. `full` has the lowest "on from start" (0.05-0.08), consistent
+  with clip-referencing removing whole-video cues, but that has not turned
+  into more warning.
+- **>= 30 s and >= 60 s cannot be measured here**: n = 8 and n = 2 onsets.
+  Every arm is 0-17% at 30 s and 0 at 60 s; one onset is 12.5 / 50 points.
+- **Build-up test: scores do rise in the 10 s before onset, inside the same
+  video, for every arm** (AUROC 0.65-0.70, 8 clips; `full` has the largest
+  rise and most clips rising, within noise of the others). Unlike the VA30
+  report (0.40-0.48 on fights), this is above 0.5, but: n = 8; the baseline
+  shows it too, so it is not specific to the escalation design; and it
+  cannot separate "build-up seen" from "unrest already visible before the
+  annotated onset" (annotators may mark the first violent act). distill's
+  amber channel is at chance (0.50), as in 2026-11-30.
+- Hith's target (warned with >= 40% of calm left): baseline 27-29%,
+  full 19-24%, ordinal_abs/distill 32-49% but mostly scene recognition.
+
+**Status:** real, 3 seeds per arm, oracle thresholds, small n. The
+early-warning advantage of `full` claimed as "encouraging" on 2026-11-30 is
+**not supported** at matched false alarms per hour; final word after the
+same-session Step 9 table.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

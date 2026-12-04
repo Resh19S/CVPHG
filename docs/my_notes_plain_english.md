@@ -341,6 +341,33 @@ out noticeably different from the originals, which tells us single runs
 are noisy. Next run gives the fair 3-copy comparison and, for the first
 time, how many seconds of warning we actually get."
 
+### Update 2026-12-04 (later) — how many seconds of warning do we actually get?
+
+- Set every model to the same number of false alarms per hour (1, 2 or
+  5) and counted how many of the 25 riots got warned at least 5, 10, 20,
+  30, 60 seconds ahead.
+- **Our "full" model does not warn earlier than the plain baseline** when
+  false alarms are counted per hour. It's slightly behind (about 2 riots
+  out of 25). The earlier "full warns earlier" impression came from one
+  trained copy and a different false-alarm measure; we're checking which
+  of the two caused it.
+- About 1 in 4 riots get 5-10 seconds of warning, from any model.
+  20+ seconds: rare. 30-60 seconds: we only have 8 and 2 test riots with
+  that much calm before them, so it can't be measured on this dataset.
+- The models that look best at long warnings (distill, ordinal_abs) mostly
+  do it by being "on" from the very first second: they recognise a
+  riot-type video, they don't see it coming. Full does this least.
+- Good sign: inside the same riot video, every model's score does go up
+  in the 10 seconds before the riot (on 8 videos). But the plain baseline
+  does this too, and the rise could be unrest that annotators didn't
+  mark as "riot" yet.
+
+**How to say it out loud:** "At equal false alarms, our design doesn't
+give more warning than the plain model: about a quarter of riots get
+5-10 seconds of notice. Longer warnings can't be tested on this dataset:
+only 8 riots have 30 seconds of calm before them. That's the main
+blocker, so the next step is more data, not a cleverer model."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

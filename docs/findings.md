@@ -928,6 +928,8 @@ Difference vs baseline (95% bootstrap over the 25 onsets):
 **Status:** partial. Next: the notebook now retrains `full` seeds 1-2 once
 to save their weights (Step 9, first cell; on CPU they should reproduce the
 CSV rows exactly), then re-run the sweep with 3 seeds for every arm.
+**Status update 2026-12-04:** superseded by "Step 9 with 3 seeds for every
+arm" (2026-12-04) below.
 
 ---
 
@@ -1065,6 +1067,57 @@ calm > 20 s before onset; the 8 onsets with >= 30 s calm):
 early-warning advantage of `full` claimed as "encouraging" on 2026-11-30 is
 **not supported** at matched false alarms per hour; final word after the
 same-session Step 9 table.
+
+---
+
+## 2026-12-04 — [REAL RESULT] Step 9 with 3 seeds for every arm: `full`'s gain at matched share of alarming videos holds, but it is a gain in warnings under ~5 s
+
+Same Colab session as the Step 10 entry above. Step 9 sweep, all arms 3
+seeds (`full` seed 0 original, seeds 1-2 retrained 2026-12-04). Threshold
+set so 2/5/10/15/20% of the 300 test normal videos ever alarm (oracle).
+n = 25 first onsets; "early" = alarm on at onset, raised 0-30 s before it.
+
+| normal videos alarming | baseline early | ordinal_abs | full | distill |
+|---|---|---|---|---|
+| 2% | .267 ± .019 | .333 ± .068 | .307 ± .050 | .347 ± .050 |
+| 5% | .267 ± .019 | .293 ± .105 | .347 ± .038 | .213 ± .050 |
+| 10% | .267 ± .019 | .187 ± .019 | .373 ± .019 | .147 ± .019 |
+| 15% | .267 ± .019 | .187 ± .019 | .400 ± .000 | .187 ± .038 |
+| 20% | .280 ± .000 | .200 ± .000 | .387 ± .019 | .200 ± .033 |
+
+Premature: full 0.05-0.16, baseline 0.08-0.12, ordinal_abs 0.09-0.43,
+distill 0.09-0.39.
+
+full - baseline (95% bootstrap over onsets, seeds averaged): +0.040
+[-0.080, +0.147] at 2%, +0.080 [-0.053, +0.213] at 5%, +0.107 [-0.000,
++0.227] at 10%, +0.133 [+0.013, +0.267] at 15%, +0.107 [-0.027, +0.253]
+at 20%. distill - baseline: -0.120 [-0.227, -0.040] at 10%; ordinal_abs
+all intervals include 0.
+
+**What this licenses.**
+- With 3 seeds, the 2026-11-30 single-seed picture holds: `full` catches
+  ~1-3 more onsets of 25 inside the 0-30 s window than the baseline, with
+  few premature alarms. Interval excludes 0 at one level (15%) and touches
+  it at 10%; with 5 non-independent looks this stays weak evidence.
+  So the retrained seeds did not remove the gain.
+- **Reconciling with Step 10 (inference from the two tables, not measured
+  directly):** at comparable false-alarm levels (2 /h ~ up to 10% of
+  videos here; 300 videos, 14.5 h), `full` is ahead in Step 9 "early"
+  (lead > 0) but at or behind the baseline in Step 10 "warned >= 5 s".
+  Counting any lead including premature, the two are close in both
+  (Step 9 at 10%: early+premature 0.45 vs 0.39; Step 10 at 2/h, >= 0 s:
+  0.41 vs 0.37). So `full`'s extra warnings are most likely under ~5 s
+  before the annotated onset: it fires slightly sooner around the onset
+  (fewer "late"), it does not warn further ahead. Not yet confirmed per
+  onset; a lead-time histogram per arm would confirm it.
+- For the live-camera goal (security needs tens of seconds), a < 5 s gain
+  is not useful warning, and it is within the range where annotation
+  timing (when annotators mark the start) matters.
+- distill: worse than baseline at 10% (interval excludes 0); confirmed
+  negative.
+
+**Status:** real, 3 seeds per arm. `full` = small gain in very-short-range
+warning, weak statistically; no gain at >= 5 s (Step 10).
 
 ---
 

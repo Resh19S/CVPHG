@@ -368,6 +368,24 @@ give more warning than the plain model: about a quarter of riots get
 only 8 riots have 30 seconds of calm before them. That's the main
 blocker, so the next step is more data, not a cleverer model."
 
+### Update 2026-12-04 (final) — the two results fit together
+
+- The fair comparison with all 3 copies: full still catches about 1-3
+  more riots out of 25 "early" than the baseline. So the retraining
+  didn't change that picture.
+- But the warning-time chart shows full is NOT ahead once we ask for at
+  least 5 seconds of warning. Put together: full's extra warnings are
+  most likely only a few seconds before the riot, i.e. it reacts a
+  little sooner, it doesn't see further ahead.
+- For a security team, 1-4 seconds is not a useful warning. So for the
+  live-camera goal, full has no real advantage today.
+
+**How to say it out loud:** "Full reacts a couple of seconds sooner than
+the plain model, but it doesn't give more useful warning. Every model
+warns 5-10 seconds ahead on about a quarter of riots, and we can't test
+30-60 seconds on this dataset. The next step is data with longer calm
+periods before riots."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

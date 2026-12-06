@@ -1121,6 +1121,57 @@ warning, weak statistically; no gain at >= 5 s (Step 10).
 
 ---
 
+## 2026-12-06 — [REAL RESULT] HIVAU-70k gives event times for all 384 XD-Violence TRAIN riot clips: ~4.5x more onsets with long calm lead-in (dataset facts, no model)
+
+Source: `pipixin321/HolmesVAU` (Holmes-VAU, CVPR 2025; MIT licence; commit
+fdef61e, 2025-03-25), file `HIVAU-70k/raw_annotations/xd_database_train.json`
+and `xd_database_test.json`. Event start/end in seconds per video. Official
+test annotations compared from `Roc-Ng/XD-Violence/images/annotations.txt`
+(the dataset website's own repo; the website itself is blocked from the
+Claude session). Exported: `results/hivau70k_xd_riot_train_onsets.csv`
+(384 rows: id, labels, duration, first onset, all events).
+
+**Coverage.** All 384 train clips with a B4 label have events (374
+riot-only, 10 riot + another class). Clip duration median 128 s.
+
+**Riot onsets with calm footage before them (first event):**
+
+| calm before riot | train (HIVAU) | test (official) | together |
+|---|---|---|---|
+| > 5 s | 114 | 25 | 139 |
+| > 10 s | 71 | 16 | 87 |
+| > 20 s | 45 | 11 | 56 |
+| > 30 s | 30 | 8 | 38 |
+| > 60 s | 14 | 2 | 16 |
+
+29 of the 30 train onsets with >= 30 s calm are YouTube clips.
+
+**Agreement with the official labels (test split only).** HIVAU's test
+events are identical to the official annotations for all 99 riot-only test
+clips (onset difference 0.0 s in every clip, frame-mask IoU >= 0.99). So
+HIVAU **copied** the official test labels. This does NOT validate its train
+labels, which HIVAU made itself ("manual video segmentation" per the
+README).
+
+**The train labels differ in style.** Median 3 events per riot clip (test:
+mostly 1-2); between consecutive events the median gap is 1.5 s and 48% of
+gaps are <= 0.1 s, i.e. one riot is cut into back-to-back segments. Only the
+first onset matters for lead time, and it is plausible, but unverified.
+
+**What this licenses.**
+- Onsets for training clips now exist: 4-7x more onsets with >= 10-60 s
+  calm than the test set alone. That makes a held-out tuning/dev set
+  possible (no more tuning on the 25 test onsets) and supervision for
+  longer horizons possible.
+- 30-60 s results remain thin even pooled (38 / 16 onsets).
+- Before use: spot-check a sample of train onsets by eye, and use grouped
+  cross-validation by source video (models in the CSV were trained on
+  these clips, so evaluating lead time on them in-sample is biased).
+
+**Status:** not superseded. Train-label accuracy unverified.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

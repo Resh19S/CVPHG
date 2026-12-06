@@ -386,6 +386,22 @@ warns 5-10 seconds ahead on about a quarter of riots, and we can't test
 30-60 seconds on this dataset. The next step is data with longer calm
 periods before riots."
 
+### Update 2026-12-06 — HIVAU-70k checked: good news on data
+
+- A published dataset (HIVAU-70k, CVPR 2025, free to use) has riot start
+  times for **all 384 XD-Violence training riot clips**, which previously
+  had none.
+- Riots with at least 30 seconds of calm beforehand: 8 before, **38 now**.
+  At least 60 seconds: 2 before, **16 now**. At least 10 seconds: 16 -> 87.
+- Their test labels are an exact copy of the official ones. Their training
+  labels they made themselves, and nobody has checked those yet, so we'll
+  spot-check a sample by eye before trusting them.
+
+**How to say it out loud:** "We found riot start times for the training
+videos too, which multiplies the riots with long calm before them by about
+five. 60-second warning is still thin (16 riots), but 10-30 seconds is now
+testable properly. We're spot-checking their labels first."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

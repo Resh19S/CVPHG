@@ -125,6 +125,14 @@ curve in absolute seconds -> get onsets for more riot clips (HIVAU-70k
 lead) -> train for longer horizons. Data search and feasibility notes:
 `docs/roadmap.md`, "Plan agreed 2026-12-03".
 
+**Update 2026-12-06 — state after the lead-time runs and HIVAU-70k.**
+`full` reacts ~1-3 onsets of 25 sooner than the baseline inside 0-30 s, but
+gives no more warning at >= 5 s at matched false alarms per hour; about a
+quarter of riots get 5-10 s warning from any arm (findings 2026-12-04).
+HIVAU-70k supplies onsets for all 384 train riot clips (findings
+2026-12-06): 38 onsets with >= 30 s calm in total, up from 8. Next: spot-
+check those train onsets, then a cross-validated lead-time setup using them.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

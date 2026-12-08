@@ -1172,6 +1172,32 @@ first onset matters for lead time, and it is plausible, but unverified.
 
 ---
 
+## 2026-12-08 — [MECHANICS CHECK] `escalation_hivau_cv.ipynb` (HIVAU onsets, grouped 3-fold CV, onset-supervised arms) runs on synthetic clips
+
+Not a research result. New notebook built from `escalation_stage_model.ipynb`
+(model/loss code copied unchanged) plus: HIVAU-70k train onsets (events
+merged across gaps <= 2 s), 3 folds over the official train split grouped
+by source video, arms `baseline` / `full` (as before) and `baseline_sup` /
+`full_sup` (told per window "riot now / riot within `sup_horizon_s`"),
+lead-time evaluation on held-out folds (pooled) and on the official test.
+
+Local CPU, synthetic clips in the real schema with HIVAU-style split events.
+- Labels: back-to-back HIVAU events merge into one interval; "pre" windows
+  sit exactly in the H s before onset (checked on a clip).
+- First synthetic set (weak riot signal) was too hard: normal-video alarm
+  p99 0.95-1.0 vs mean riot 0.61, so every arm was ~0 at any fixed false
+  alarm rate. Harness problem, not a code problem.
+- Strong synthetic set (planted 15 s ramp, sup_horizon_s = 15, 15 epochs):
+  at 2 false alarms/h on held-out folds, `baseline` (video labels only)
+  warns >= 5 s on 0%, `baseline_sup` 19%, `full` 64%, `full_sup` 63%;
+  >= 20 s: ~0% for all (beyond the planted ramp, as it should be). Build-up
+  AUROC 0.77-0.90. Resume, per-run saving, bootstrap and plots work.
+- Which arm wins on synthetic data means nothing for real data.
+
+**Status:** mechanics only. Real run pending (Colab GPU).
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

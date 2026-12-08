@@ -133,6 +133,12 @@ HIVAU-70k supplies onsets for all 384 train riot clips (findings
 2026-12-06): 38 onsets with >= 30 s calm in total, up from 8. Next: spot-
 check those train onsets, then a cross-validated lead-time setup using them.
 
+**Update 2026-12-08 — HIVAU retraining set up.** New notebook
+`notebooks/escalation_hivau_cv.ipynb`: grouped 3-fold CV on the train split
+with HIVAU onsets, 4 arms (baseline, full, baseline_sup, full_sup), lead-time
+read on ~114 held-out onsets plus the official test. GPU is fine here (no
+exact-reproduction requirement). Outputs in `CVPHG/escalation_runs/hivau_cv/`.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

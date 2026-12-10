@@ -1198,6 +1198,83 @@ Local CPU, synthetic clips in the real schema with HIVAU-style split events.
 
 ---
 
+## 2026-12-10 — [REAL RESULT] HIVAU onsets + grouped 3-fold CV: onset labels raise long-range warning a lot, but the best arm gets there mostly by recognising riot footage from the start
+
+`notebooks/escalation_hivau_cv.ipynb`, Colab GPU, 4 arms x 3 folds (folds by
+source video over the official train split; HIVAU train onsets, events
+merged across gaps <= 2 s; `sup_horizon_s` = 30). DEV = held-out folds
+pooled, each onset scored once by the fold model that never saw it (n = 114
+onsets with >= 5 s calm; 72 / 45 / 30 / 14 with >= 10 / 20 / 30 / 60 s).
+TEST = official test, 3 fold models, mean ± std. Thresholds set on the
+evaluated normals (dev: that fold's held-out train normals; test: test
+normals) for 1 / 2 / 5 alarm episodes per hour: oracle, equal for all arms.
+The HIVAU match line and fold counts were not pasted back.
+
+DEV, 2 false alarms / hour, share of onsets warned at least L s ahead:
+
+| arm | >=0s | >=5s | >=10s | >=20s | >=30s | >=60s | >=40% calm | on from start |
+|---|---|---|---|---|---|---|---|---|
+| baseline | .44 | .26 | .24 | .16 | .13 | .07 | .30 | .21 |
+| full | .45 | .26 | .25 | .16 | .13 | .07 | .30 | .20 |
+| baseline_sup | .68 | .54 | .57 | .53 | .43 | .36 | .67 | .62 |
+| full_sup | .39 | .25 | .36 | .31 | .23 | .21 | .27 | .04 |
+
+TEST, 2 false alarms / hour (actual 1.93):
+
+| arm | >=5s (25) | >=10s (16) | >=20s (11) | >=30s (8) | >=40% calm | on from start |
+|---|---|---|---|---|---|---|
+| baseline | .13 ± .02 | .15 ± .03 | .06 ± .04 | 0 | .13 | .08 |
+| full | .24 ± .03 | .29 ± .06 | .09 ± .00 | 0 | .20 | .09 |
+| baseline_sup | .39 ± .05 | .42 ± .08 | .24 ± .04 | .21 ± .06 | .53 | .47 |
+| full_sup | .11 ± .07 | .06 ± .09 | .03 ± .04 | 0 | .09 | .00 |
+
+(1 and 5 FA/h keep the same ordering; full_sup on test is ~0 at 1 FA/h and
+.32 >= 5 s at 5 FA/h.)
+
+Paired bootstrap, DEV, 2 FA/h (95%): baseline_sup - baseline +0.27 to
++0.38 at every L (all exclude 0); full_sup - baseline_sup -0.20 to -0.28
+(all exclude 0); full_sup - full +0.11 [+0.01, +0.22] at >= 10 s and +0.16
+[+0.02, +0.29] at >= 20 s, includes 0 at 5 and 30 s; full - baseline ~0.
+
+Build-up test (same video, last 10 s vs calm > 20 s before; dev 30 onsets):
+baseline 0.59 (mean rise -0.003), full 0.56, baseline_sup 0.61 (16 of 30
+rising, **mean rise -0.051**), full_sup **0.63, 21 of 30 rising, mean rise
++0.124** (highest). Test (8 onsets): 0.56-0.70, no clear order.
+
+**What this licenses.**
+- **Onset labels help a lot in raw numbers.** The plain model told when
+  riots start (`baseline_sup`) warns >= 30 s ahead on 43% of 30 held-out
+  onsets and >= 60 s on 36% of 14 at 2 false alarms/h, against 13% / 7%
+  without the labels; on the official test 21% >= 30 s (8 onsets).
+  Hith's ">= 40% of the calm period" target: 67% dev, 53% test.
+- **But mostly by recognising the footage, not seeing a build-up.**
+  `baseline_sup`'s alarm is on from the first window for 62% of dev onsets
+  (47% test), and inside the same video its score does NOT rise before the
+  riot (mean rise slightly negative). With a 30 s horizon, being on from the
+  start is the trained target for onsets with < 30 s calm, so "on from
+  start" overstates the shortcut for those; but for onsets with >= 60 s calm
+  it warned >= 60 s ahead on 5 of 14, twice its training horizon. Whether
+  that is generic protest-crowd footage recognition or real unrest before
+  HIVAU's onset mark cannot be told without looking at the clips.
+- **False-alarm rates are measured on XD-Violence normal videos (about half
+  movies, few crowds).** A crowd recogniser would likely alarm far more on a
+  peaceful concert or march; that rate is unmeasured (no peaceful-crowd data).
+- **`full_sup` behaves most like a build-up detector** (rarely on from
+  start; most clips rising before onset, largest rise) and beats `full` at
+  10-20 s on dev, but it warns much less than `baseline_sup` at matched
+  false alarms and is weak and unstable on the official test. Our
+  escalation design does not win on warning numbers.
+- `full` vs `baseline` without onset labels: no difference (consistent with
+  2026-12-04).
+- Caveats: one CV run (each dev onset scored by one model); HIVAU train
+  onsets unverified; oracle thresholds; `sup_horizon_s` = 30 only, not tuned.
+
+**Status:** real. Next: look at the long-calm clips (frames + alarm traces)
+to see what `baseline_sup` alarms on early; get a peaceful-crowd set for
+false alarms.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

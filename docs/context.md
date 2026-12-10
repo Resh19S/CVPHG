@@ -139,6 +139,14 @@ with HIVAU onsets, 4 arms (baseline, full, baseline_sup, full_sup), lead-time
 read on ~114 held-out onsets plus the official test. GPU is fine here (no
 exact-reproduction requirement). Outputs in `CVPHG/escalation_runs/hivau_cv/`.
 
+**Update 2026-12-10 — HIVAU CV result.** Onset labels lift long-range
+warning sharply for the plain model (`baseline_sup`: 43% >= 30 s on 30
+held-out onsets at 2 FA/h), but mostly via recognising riot footage from the
+start (62% on from first window; no within-video rise). `full_sup` is the
+most build-up-like but warns less and is weak on test (findings 2026-12-10).
+Open: what the early alarms see (visual check), and false alarms on peaceful
+crowds (no data yet; MSV-PG on request).
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

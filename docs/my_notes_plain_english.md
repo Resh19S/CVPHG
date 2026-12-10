@@ -402,6 +402,29 @@ videos too, which multiplies the riots with long calm before them by about
 five. 60-second warning is still thin (16 riots), but 10-30 seconds is now
 testable properly. We're spot-checking their labels first."
 
+### Update 2026-12-10 — retrained with the HIVAU riot start times
+
+- Tested on ~114 riots the models had never seen (instead of 25).
+- **Big jump for the plain model once it's told when riots start:** at 2
+  false alarms per hour it warns 30+ seconds ahead on 43% of riots (was
+  13%), and 60+ seconds ahead on 5 of 14. On the official test set: 30+
+  seconds ahead on about 2 of 8.
+- **But it mostly does this by recognising "this is riot footage"** from
+  the very first second, not by seeing things build up: its score doesn't
+  actually rise as the riot approaches. At a real concert, a model like that
+  might fire on any big crowd. We can't measure that yet: our "normal"
+  videos are mostly films, with few crowds.
+- **Our design (full_sup) does the opposite:** its score genuinely rises
+  before the riot in 21 of 30 videos and it's almost never "on from the
+  start", but it gives fewer warnings and did poorly on the official test.
+
+**How to say it out loud:** "With proper start-time labels, the plain model
+warns 30+ seconds ahead on about 40% of riots, but mostly because it
+recognises protest-type footage, not because it sees the riot coming. Our
+model is the one that actually reacts to the build-up, but it catches fewer
+riots. Next we look at the videos to see what it's reacting to, and we need
+peaceful-crowd footage to measure false alarms honestly."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

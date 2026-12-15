@@ -157,6 +157,14 @@ the pooled build-up AUROC leaks between-video differences (a frozen score
 gets 0.67). Step 5b (eval only) added to fix both; run it before trusting
 the `scene_only` margin. Next after that: audio (C7).
 
+**Update 2026-12-15 — Step 5b.** Scored by share of calm time in alarm, the
+trained arms tie the 5-second footage recogniser at 5–10 s and trail it at
+30 s; all strong arms are "on from start" on 61–82% of onsets; no arm shows a
+reliable within-video rise before onset (within-video AUROC ~0.43–0.63).
+Working conclusion: video features on XD-Violence give recognition, not
+prediction. "Our model reads the build-up" is no longer supported. Next:
+audio (C7), crowd motion (C8), peaceful-crowd data.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

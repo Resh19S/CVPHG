@@ -458,6 +458,28 @@ false-alarm count favours that kind of model, so we're re-scoring with
 combination didn't help. That's why the next step is new information the
 video features don't carry: sound, then crowd movement."
 
+### Update 2026-12-15 (later) — the fair re-check
+
+- **The footage recogniser was partly cheating on our scoring:** it kept
+  its alarm on about 10 times longer on calm videos. Scored fairly (by how
+  much of the calm time the alarm is on), our trained models **tie** it for
+  5–10 second warnings, but it is **still ahead for 30 seconds**.
+- **But even scored fairly, all the good models are mostly "on from the
+  first second"** (60–80% of riots). So the long warnings are still mostly
+  "this looks like riot footage".
+- **With the fixed build-up measure, no model's score reliably rises before
+  the riot.** That includes ours (full_sup). So we should stop saying "our
+  model reads the build-up"; the evidence for it was a flawed measure.
+- The "must rise" rule and the combination still give no clear gain.
+
+**How to say it out loud:** "We re-scored fairly. Our trained models are as
+good as a 'what kind of video is this' recogniser for short warnings, but
+not better, and none of them truly sees the riot coming in the video
+itself. That's an honest, useful result: the picture alone, on this
+dataset, gives recognition, not prediction. So the next step adds new
+information: sound, then crowd movement, plus calm crowd footage to test
+false alarms."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

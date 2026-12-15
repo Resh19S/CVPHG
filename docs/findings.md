@@ -1276,6 +1276,8 @@ false alarms.
 *Status update 2026-12-15:* the pooled build-up AUROCs above are not
 evidence of build-up (a score frozen after 5 s gets 0.67 on test); read
 clips rising / mean rise instead. See the 2026-12-15 workstream 1 entry.
+The within-video AUROC (Step 5b) also does not support "`full_sup` reads
+the build-up": 0.56 dev, 0.45 test.
 
 ---
 
@@ -1373,6 +1375,9 @@ reference (logistic regression, 5 s), not the strongest possible.
 **Status:** real for the episode-matched numbers. Fairness of the
 `scene_only` comparison pending Step 5b.
 
+*Status update 2026-12-15:* Step 5b run: scored by calm time, the trained
+arms tie `scene_only` at 5–10 s and trail it at 30 s. See the Step 5b entry.
+
 ---
 
 ## 2026-12-15 — [MECHANICS CHECK] Step 5b (calm-time-matched thresholds, within-video build-up AUROC) runs on synthetic clips
@@ -1389,6 +1394,76 @@ exactly 0.5 because it varies during the first 5 s). Numbers otherwise
 meaningless.
 
 **Status:** mechanics only. Real run pending.
+
+---
+
+## 2026-12-15 — [REAL RESULT] Step 5b: scored fairly, the trained models tie the 5-second footage recogniser at short leads but trail it at 30 s, and no model shows a reliable within-video rise before the riot
+
+Same predictions as the workstream 1 entry; eval only (Step 5b of
+`escalation_hivau_cv.ipynb`).
+
+**(1) The episode count flattered `scene_only`.** At the 2 FA/h thresholds,
+`scene_only` had its alarm on for 8.5% of calm-video time on dev (4.4%
+test); the trained arms 0.3–0.8% (0.2–1.0% test), i.e. roughly 10x less.
+At 5 FA/h: 27.6% vs 0.4–2.3%. `scene_only` keeps whole calm videos flagged
+(7% of dev calm videos over half their length at 2 FA/h vs <= 1%).
+
+**(2) Matched by share of calm time in alarm (5%), DEV pooled:**
+
+| arm | >=5s (114) | >=10s (72) | >=20s (45) | >=30s (30) | >=60s (14) | on from start |
+|---|---|---|---|---|---|---|
+| scene_only | 0.63 | 0.72 | 0.71 | 0.67 | 0.64 | 0.77 |
+| baseline_sup | 0.68 | 0.72 | 0.62 | 0.50 | 0.43 | 0.82 |
+| fused_sup | 0.68 | 0.74 | 0.67 | 0.57 | 0.43 | 0.78 |
+| baseline_rank | 0.65 | 0.68 | 0.60 | 0.53 | 0.57 | 0.79 |
+| full_sup | 0.58 | 0.62 | 0.67 | 0.50 | 0.43 | 0.61 |
+| full_rank | 0.58 | 0.58 | 0.56 | 0.40 | 0.36 | 0.64 |
+| baseline | 0.53 | 0.44 | 0.38 | 0.27 | 0.29 | 0.47 |
+| full | 0.38 | 0.36 | 0.29 | 0.20 | 0.07 | 0.35 |
+
+Paired bootstrap (DEV, 5% calm time): `baseline_sup` − `scene_only` +0.05
+[−0.02, +0.12] (>=5 s), 0.00 (>=10), −0.09 [−0.20, 0.00] (>=20), −0.17
+[−0.30, −0.03] (>=30, excludes 0). `full_sup` − `baseline_sup` −0.11
+[−0.18, −0.03] (>=5), then not detectable (>=10/20/30). `fused_sup` −
+`baseline_sup` +0.04 [0.00, +0.11] (>=20), +0.07 [0.00, +0.17] (>=30):
+lower bound at 0, not a detectable gain. `full_rank` − `full_sup` <= 0
+throughout (−0.11 [−0.20, −0.02] at >=20). `baseline_sup` − `baseline`
++0.16 to +0.28, all exclude 0. TEST (25 onsets) shows the same ordering at
+>=5 s (scene_only 0.52, baseline_sup 0.56, fused_sup 0.55, full_sup 0.44).
+
+**(3) Within-video build-up AUROC (per video, averaged; constant = 0.5),
+alarm score:** dev / test: scene_only 0.49 / 0.47, baseline 0.48 / 0.52,
+full 0.43 / 0.57, baseline_sup 0.48 / 0.51, full_sup 0.56 / 0.45,
+baseline_rank 0.56 / 0.63 ± 0.08, full_rank 0.56 / 0.43, fused_sup
+0.52 / 0.48, fused_rank 0.51 / 0.48. `esc` score: full 0.51, full_sup
+0.45, full_rank 0.48 (dev). n = 30 dev, 8 test videos.
+
+What this shows:
+1. Part of `scene_only`'s lead in the workstream 1 entry was the episode
+   metric: it stays on far longer. Scored by calm time, the trained arms tie
+   it at 5–10 s; it is still ahead at 30 s (excludes 0 for `baseline_sup`).
+2. At these fair thresholds every strong arm is "on from the start" on
+   61–82% of onsets. So whichever way we score, the long warnings are
+   mostly footage recognition. Neither scoring is the full picture: at 5%
+   calm time the trained arms may fire many short alarms (episodes per hour
+   at this setting were not printed).
+3. **No arm shows a reliable within-video rise before the riot.** Values
+   sit around 0.43–0.63, and no arm is above 0.5 clearly on both dev and
+   test except possibly `baseline_rank` (0.56 / 0.63 ± 0.08 on 8 test
+   videos: weak, not established). This weakens the earlier reading that
+   `full_sup` "reads the build-up": its 21 / 30 rising videos and +0.124
+   mean rise (2026-12-10) come with a within-video AUROC of 0.56 dev and
+   0.45 test.
+4. B4 and B5: still no detectable gain.
+
+Limits: oracle thresholds; normals mostly films; 30 dev / 8 test videos for
+the build-up test; HIVAU train onsets unverified; one run of fold models
+(3 folds, not 3 seeds per fold).
+
+**Status:** real. Conclusion for now: with these video features on
+XD-Violence we can show riot-footage recognition, not prediction of a
+coming riot. Next: features carrying new information (audio C7, crowd
+motion C8) and peaceful-crowd footage for false alarms.
 
 ---
 

@@ -94,8 +94,10 @@ are compared with the same folds and scoring:
      user's framing, also proposed to Geetanjali).
    - **Result 2026-12-15 (findings):** `scene_only` out-warns every trained
      arm at matched episodes; B4 and B5 give no detectable gain. Step 5b
-     (calm-time-matched thresholds, within-video build-up AUROC) added;
-     run it next (eval only).
+     (calm-time-matched thresholds, within-video build-up AUROC) added.
+   - **Step 5b result 2026-12-15:** fair scoring -> trained arms tie
+     `scene_only` at 5-10 s, trail at 30 s; no arm shows a reliable
+     within-video rise. Workstream 1 closed; priority moves to audio (C7).
 2. **Audio (C7)** — not built. Needs an audio-feature extraction notebook
    (per window, aligned to the video windows), then audio arms in the CV
    notebook. First check: XD-Violence clips on Drive carry audio tracks.

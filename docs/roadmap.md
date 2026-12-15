@@ -77,6 +77,48 @@ escalation build up. A claim about build-up needs the within-video test
 
 ---
 
+## Brainstorm decisions 2026-12-15 (user) — what to try next
+
+Chosen, in three workstreams on the same git branch (not separate git
+branches); all feed `notebooks/escalation_hivau_cv.ipynb` so combinations
+are compared with the same folds and scoring:
+1. **Model ideas (no new features)** — built 2026-12-15 into
+   `escalation_hivau_cv.ipynb`, mechanics-checked on synthetic data:
+   - A2 `scene_only`: logistic regression on the mean of the first 5 s of
+     each video, frozen after; pure footage recognition, the reference.
+   - B4 `baseline_rank` / `full_rank`: `_sup` arms + "score must rise"
+     within-video hinge (mean alarm in last 10 s before onset > mean alarm
+     > 20 s before, margin 0.2).
+   - B5 `fused_sup` / `fused_rank`: sqrt(scene alarm x build-up alarm),
+     post hoc from saved predictions ("risky scene AND escalating"; the
+     user's framing, also proposed to Geetanjali).
+2. **Audio (C7)** — not built. Needs an audio-feature extraction notebook
+   (per window, aligned to the video windows), then audio arms in the CV
+   notebook. First check: XD-Violence clips on Drive carry audio tracks.
+3. **Crowd movement (C8)** — not built. Motion statistics over time
+   (speed, divergence/turbulence, disorder); optical-flow code exists from
+   the fusion era.
+
+On hold: B6 horizon sweep (10/30/60 s), C9 critical slowing down, D10
+synthetic live streams (user concern: stitched clips may not behave like
+real footage). Scrapped: D12 (UCF-Crime CCTV transfer).
+
+**D11 peaceful-crowd footage (web search only, nothing downloaded):**
+- Lyon Festival of Lights dense-crowd field dataset (Scientific Data 2025):
+  public on Zenodo, ~200 GB of 30 fps video of dense festival crowds plus
+  trajectories. Closest to "concert crowd"; would need a subset (Drive has
+  ~15 GB free). Licence and per-file sizes to check.
+- FDST (Fudan-ShanghaiTech) crowd-counting video: 100 short videos, 13
+  scenes, ~1 GB, Google Drive link on the authors' GitHub; licence not
+  stated. Ordinary street/mall crowds, short clips.
+- A 2024 Applied Intelligence paper (crowd size + violence level) has a
+  "large-scale peaceful events" class; likely related to MSV-PG; access
+  unconfirmed. MSV-PG itself: requested by email (pending).
+- Stock-footage sites (Pixabay etc.) have festival clips but licences and
+  no labels; not preferred.
+
+---
+
 ## Up next — escalation-stage prediction pivot (decided 2026-11-09, current top priority)
 
 **Why:** PI review of the fusion-architecture work said the architecture

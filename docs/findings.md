@@ -1275,6 +1275,22 @@ false alarms.
 
 ---
 
+## 2026-12-15 — [MECHANICS CHECK] scene-only reference, "score must rise" arms and fused arms run in `escalation_hivau_cv.ipynb` (synthetic)
+
+Not a research result. Added A2 `scene_only` (logistic regression on the
+first 5 s, frozen), B4 `baseline_rank` / `full_rank` (within-video rise
+hinge on top of the `_sup` losses) and B5 `fused_sup` / `fused_rank`
+(sqrt of scene x build-up alarm, post hoc). On the strong synthetic set:
+resume skipped the 12 existing runs and trained only the 6 `_rank` runs;
+the rank loss trains (0.25 -> 0.03-0.05); scene-only and fused predictions
+are written and scored by the same Step 5 report and bootstrap.
+`scene_only` is ~0 on synthetic data, as it should be: the synthetic clips
+carry no footage-type cue. Numbers otherwise meaningless.
+
+**Status:** mechanics only. Real run pending (only the 6 `_rank` runs train).
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

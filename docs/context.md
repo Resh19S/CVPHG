@@ -147,6 +147,16 @@ most build-up-like but warns less and is weak on test (findings 2026-12-10).
 Open: what the early alarms see (visual check), and false alarms on peaceful
 crowds (no data yet; MSV-PG on request).
 
+**Update 2026-12-15 — workstream 1 result (A2 / B4 / B5).** A frozen
+5-second footage classifier (`scene_only`) out-warns every trained arm at
+matched false-alarm episodes; "score must rise" (B4) gives `full` nothing
+and costs the plain model short-lead warnings; scene x build-up fusion (B5)
+behaves like `baseline_sup`. Two metric problems found: the episode-based
+false-alarm count favours scores that stay on for whole calm videos, and
+the pooled build-up AUROC leaks between-video differences (a frozen score
+gets 0.67). Step 5b (eval only) added to fix both; run it before trusting
+the `scene_only` margin. Next after that: audio (C7).
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

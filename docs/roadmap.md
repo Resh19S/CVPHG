@@ -92,6 +92,10 @@ are compared with the same folds and scoring:
    - B5 `fused_sup` / `fused_rank`: sqrt(scene alarm x build-up alarm),
      post hoc from saved predictions ("risky scene AND escalating"; the
      user's framing, also proposed to Geetanjali).
+   - **Result 2026-12-15 (findings):** `scene_only` out-warns every trained
+     arm at matched episodes; B4 and B5 give no detectable gain. Step 5b
+     (calm-time-matched thresholds, within-video build-up AUROC) added;
+     run it next (eval only).
 2. **Audio (C7)** — not built. Needs an audio-feature extraction notebook
    (per window, aligned to the video windows), then audio arms in the CV
    notebook. First check: XD-Violence clips on Drive carry audio tracks.

@@ -425,6 +425,39 @@ model is the one that actually reacts to the build-up, but it catches fewer
 riots. Next we look at the videos to see what it's reacting to, and we need
 peaceful-crowd footage to measure false alarms honestly."
 
+### Update 2026-12-15 — the three cheap ideas (scene-only, "score must rise", combination)
+
+- **Scene-only reference:** a very simple model that looks only at the
+  first 5 seconds of a video, decides "this looks like riot footage", and
+  never changes its mind, **warns earlier than all our trained models**
+  (e.g. 30+ seconds ahead on 67% of riots vs 43% for the best trained one).
+  That means the long warnings we got so far can be fully explained by
+  "recognising the type of video", not by seeing trouble build up.
+- **But our false-alarm counting flatters it:** we count false alarms as
+  "times the alarm switched on". A model that stays on for a whole calm
+  video counts as one false alarm, however long that video is. We added a
+  quick re-check (no retraining, about a minute) that counts how much of
+  the calm time the alarm is on instead.
+- **"Score must rise" rule:** did nothing for our model; for the plain
+  model it halved the "on from the very start" behaviour but cost some
+  short warnings.
+- **Combination (risky scene AND rising):** behaves just like the plain
+  model. The scene part dominates; the build-up part adds nothing we can
+  detect.
+- **One of our build-up measures was flawed:** it mixed different videos,
+  so even the never-changing model scored 0.67 on it. Earlier "build-up
+  scores of 0.65–0.70" therefore don't show build-up. The "how many videos'
+  score rose" count is still fine, and the re-check adds a fixed version.
+
+**How to say it out loud:** "We tested the obvious shortcut directly: a
+model that only recognises the type of video from its first 5 seconds. It
+beats all our trained models on warning time, so honestly our long warnings
+so far are footage recognition, not prediction. We also found our
+false-alarm count favours that kind of model, so we're re-scoring with
+'how much of the calm time is the alarm on'. The 'must rise' rule and the
+combination didn't help. That's why the next step is new information the
+video features don't carry: sound, then crowd movement."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

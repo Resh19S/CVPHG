@@ -1273,6 +1273,10 @@ rising, **mean rise -0.051**), full_sup **0.63, 21 of 30 rising, mean rise
 to see what `baseline_sup` alarms on early; get a peaceful-crowd set for
 false alarms.
 
+*Status update 2026-12-15:* the pooled build-up AUROCs above are not
+evidence of build-up (a score frozen after 5 s gets 0.67 on test); read
+clips rising / mean rise instead. See the 2026-12-15 workstream 1 entry.
+
 ---
 
 ## 2026-12-15 — [MECHANICS CHECK] scene-only reference, "score must rise" arms and fused arms run in `escalation_hivau_cv.ipynb` (synthetic)
@@ -1288,6 +1292,103 @@ are written and scored by the same Step 5 report and bootstrap.
 carry no footage-type cue. Numbers otherwise meaningless.
 
 **Status:** mechanics only. Real run pending (only the 6 `_rank` runs train).
+
+---
+
+## 2026-12-15 — [REAL RESULT] Workstream 1 (A2 / B4 / B5): a frozen 5-second "what kind of footage is this" classifier out-warns every trained arm; "score must rise" and scene x build-up fusion add nothing
+
+`notebooks/escalation_hivau_cv.ipynb`, Colab GPU, same folds / thresholds /
+scoring as 2026-12-10 (the 12 earlier runs reused; 6 `_rank` runs new).
+`scene_only` = logistic regression on the mean features of each video's
+first 5 s, trained on the other folds, score frozen after 5 s (no
+within-video change possible). `fused_*` = sqrt(`baseline_sup` alarm x
+`full_sup` / `full_rank` alarm), post hoc. Thresholds: oracle, 1 / 2 / 5
+alarm *episodes* per hour on the evaluated normals.
+
+DEV pooled, 2 false-alarm episodes / hour, share of onsets warned >= L s:
+
+| arm | >=5s (114) | >=10s (72) | >=20s (45) | >=30s (30) | >=60s (14) | on from start |
+|---|---|---|---|---|---|---|
+| scene_only | 0.65 | 0.72 | 0.71 | 0.67 | 0.64 | 0.76 |
+| baseline_sup | 0.54 | 0.57 | 0.53 | 0.43 | 0.36 | 0.62 |
+| fused_sup | 0.50 | 0.53 | 0.53 | 0.43 | 0.43 | 0.57 |
+| fused_rank | 0.51 | 0.51 | 0.49 | 0.37 | 0.36 | 0.55 |
+| baseline_rank | 0.42 | 0.47 | 0.47 | 0.40 | 0.36 | 0.33 |
+| full_rank | 0.26 | 0.32 | 0.29 | 0.23 | 0.21 | 0.17 |
+| full_sup | 0.25 | 0.36 | 0.31 | 0.23 | 0.21 | 0.04 |
+
+TEST (25 onsets, 3 fold models), 2 FA/h, >= 5 s: scene_only 0.52 ± 0.00,
+baseline_sup 0.39 ± 0.05, baseline_rank 0.39 ± 0.08, fused_sup 0.36 ± 0.03,
+fused_rank 0.35 ± 0.04, full_rank 0.19 ± 0.05, full_sup 0.11 ± 0.07.
+
+Paired bootstrap, DEV, 2 FA/h (95% interval):
+- `baseline_sup` − `scene_only`: −0.11 [−0.18, −0.04] (>=5 s), −0.15 (>=10),
+  −0.18 (>=20), −0.23 [−0.40, −0.10] (>=30). All exclude 0.
+- `full_rank` − `full_sup`: +0.01 / −0.04 / −0.02 / 0.00; all include 0.
+- `baseline_rank` − `baseline_sup`: −0.11 [−0.18, −0.04] (>=5), −0.10 (>=10,
+  excludes 0); −0.07 and −0.03 at >=20 / >=30 (include 0).
+- `fused_sup` − `baseline_sup`: −0.035 [−0.070, −0.009] (>=5); 0.00 at >=20
+  and >=30. `fused_rank` − `baseline_sup`: all include 0, all <= 0.
+
+Build-up (onsets with >= 30 s calm; dev n = 30, test n = 8): clips rising /
+mean rise, dev: full_sup 21 / +0.124, baseline_rank 19 / +0.000, full_rank
+18 / +0.048, baseline_sup 16 / −0.051, fused_sup 16 / +0.007, scene_only
+16 / −0.001.
+
+What this shows (and does not):
+1. **A2:** at matched false-alarm *episodes*, a classifier that only looks
+   at the first 5 s and never changes its mind warns earlier than every
+   trained arm, and the gap to `baseline_sup` excludes 0 at every lead. So
+   the long-lead numbers of `baseline_sup` (and of the fused arms) can be
+   fully explained by footage-type recognition; none of them can be
+   credited to seeing a build-up. **Caveat, found while reading this
+   result:** the false-alarm metric counts episodes, and a score that is on
+   for a whole calm video counts as one false alarm however long the video
+   is. That favours constant scores like `scene_only`. Step 5b (added the
+   same day, below) re-matches thresholds by share of calm time in alarm;
+   until it is run, the size of `scene_only`'s lead is not a fair verdict.
+2. **B4:** "score must rise" gives `full` nothing detectable (all intervals
+   include 0). On `baseline_sup` it halves "on from start" (0.62 -> 0.33)
+   and costs short-lead warnings (−0.11 at >=5 s, excludes 0) while >=20 /
+   >=30 s are not detectably different; its clips-rising count goes up
+   (16 -> 19 of 30) but its mean rise is 0.000. Observation only: it moves
+   the plain model away from scene recognition somewhat, without showing a
+   clear build-up.
+3. **B5:** fusion behaves like `baseline_sup` (same long-lead shares, on
+   from start 0.57, no mean rise). The scene part dominates; the build-up
+   part adds no detectable warning. Not a gain.
+4. **The pooled build-up AUROC is confounded:** `scene_only`, which cannot
+   change inside a video after 5 s, scores pooled AUROC 0.671 ± 0.003 on
+   test (0.536 dev). Pooling windows across videos lets between-video
+   differences leak in. So the pooled AUROCs reported in Step 10
+   (2026-12-04, 0.65–0.70) and 2026-12-10 are not evidence of build-up for
+   any arm. Clips rising / mean rise (within video) remain valid; Step 5b
+   adds a within-video AUROC.
+
+Limits: oracle thresholds; normals are mostly films with few crowds, so
+"false alarm" here says little about a real concert; HIVAU train onsets
+unverified; 30 dev onsets with >= 30 s calm; `scene_only` is one simple
+reference (logistic regression, 5 s), not the strongest possible.
+
+**Status:** real for the episode-matched numbers. Fairness of the
+`scene_only` comparison pending Step 5b.
+
+---
+
+## 2026-12-15 — [MECHANICS CHECK] Step 5b (calm-time-matched thresholds, within-video build-up AUROC) runs on synthetic clips
+
+Not a research result. Added Step 5b to `escalation_hivau_cv.ipynb` (eval
+only, no training): (1) share of calm-video time in alarm, share of calm
+videos alarming at all and for over half their length, at the Step 5
+episode-matched thresholds; (2) lead tables and DEV paired bootstrap with
+thresholds matched by share of calm time in alarm (5%, 10%); (3) build-up
+AUROC computed per video then averaged. On the strong synthetic set: time
+matching hits its target (test actual 0.049 / 0.100); `scene_only`'s
+within-video AUROC is 0.496 / 0.498, as a no-change score should be (not
+exactly 0.5 because it varies during the first 5 s). Numbers otherwise
+meaningless.
+
+**Status:** mechanics only. Real run pending.
 
 ---
 

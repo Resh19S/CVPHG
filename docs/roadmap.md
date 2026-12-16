@@ -107,7 +107,13 @@ are compared with the same folds and scoring:
    `escalation_hivau_cv.ipynb` trains `motion_sup`, `motion_rank`, `vidmo_sup`
    and scores `motion_scene_only`, `fused_motion`. Decision test: does a
    movement arm beat `motion_scene_only` and show a within-video rise
-   (Step 5b) before the riot? Original note: not built. Motion statistics over time
+   (Step 5b) before the riot? Original note: not built.
+   - **First result 2026-12-16:** no usable alarms from movement alone; first
+     within-video rise on both dev and test (0.70 / 0.63). Follow-up built:
+     Step 5c (which features rise), `motionnocam_sup` (camera check),
+     `motionfull_sup` (compare-with-own-past design on movement). If the
+     rise survives without camera features, next is an alarm built on
+     "movement relative to this scene's recent past" plus the scene model. Motion statistics over time
    (speed, divergence/turbulence, disorder); optical-flow code exists from
    the fusion era.
 

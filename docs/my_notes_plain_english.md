@@ -518,6 +518,33 @@ next."
   again just be "recognising the type of footage". The model test checks
   that properly.
 
+### Update 2026-12-16 — first crowd-movement result
+
+- **Movement on its own can't raise a usable alarm.** Some calm videos (a
+  busy street) simply move more than a protest before a riot, so a fixed
+  "too much movement" line catches almost nothing without lots of false
+  alarms.
+- **But movement is the first thing whose score actually rises inside the
+  video before the riot, and that holds on both our held-out riots and the
+  official test riots** (0.70 and 0.63, where 0.5 means no rise). It is
+  never "on from the first second", so it is not recognising the footage
+  type. Every picture-based model sat around 0.5.
+- Mixing movement into the picture model drowns this out; the picture part
+  takes over.
+- Not yet ruled out: the rise could be the person filming starting to move,
+  or the riot start times being a few seconds late. Small numbers too (30 +
+  8 videos).
+- Next run checks which movement measures rise (people or camera), a model
+  without the camera measures, and our "compare with its own past" design
+  on movement, which suits a signal that rises within a video.
+
+**How to say it out loud:** "Crowd movement is the first signal that
+actually rises before a riot inside the same video, on both our held-out
+and the official test riots. On its own it can't yet raise alarms, because
+how much a scene moves varies a lot between places. Next we check it's
+the crowd and not the camera, and use it as 'more movement than this scene
+had a minute ago' instead of 'a lot of movement'."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

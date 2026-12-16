@@ -1529,6 +1529,79 @@ speed gap in particular is a likely footage-type cue, which
 
 ---
 
+## 2026-12-16 — [REAL RESULT] C8 first run: movement alone cannot raise usable alarms, but it is the first input whose score rises inside the video before the riot on both held-out and test riots
+
+`escalation_hivau_cv.ipynb`, same folds / thresholds / scoring as before; new
+arms `motion_sup`, `motion_rank` (plain network on the 12 movement features),
+`vidmo_sup` (video + movement), post hoc `motion_scene_only` (first 5 s of
+movement, frozen) and `fused_motion` (sqrt(baseline_sup x motion_sup)).
+
+**Warning share (DEV, 114 / 72 / 45 / 30 onsets at >= 5 / 10 / 20 / 30 s):**
+- At 2 false-alarm episodes / hour: `motion_sup` 0.00 at every lead,
+  `motion_rank` 0.00, `motion_scene_only` 0.07–0.11. TEST: 0.00.
+- At 5% of calm time in alarm: `motion_sup` 0.07 / 0.07 / 0.04 / 0.03 vs
+  `motion_scene_only` 0.07 / 0.10 / 0.11 / 0.10 (difference 0.00 [−0.06,
+  +0.06] at >= 5 s) vs `baseline_sup` 0.68 / 0.72 / 0.62 / 0.50 (−0.61
+  [−0.70, −0.53]). TEST >= 5 s: 0.00 vs 0.56.
+- `vidmo_sup` ≈ `baseline_sup` (all intervals at 5% calm time include 0;
+  episode-matched −0.12 [−0.20, −0.05] at >= 5 s). `fused_motion` ≈
+  `baseline_sup` (−0.04 to 0.00).
+- `motion_scene_only` is weak (0.07 at 2 FA/h vs 0.65 for the video
+  `scene_only`): movement over the first 5 s says little about which kind of
+  footage it is, despite riot clips' cameras moving ~2x more on average.
+
+**Within-video build-up AUROC (Step 5b, alarm score; dev 30 videos, test 8,
+test = mean ± std over 3 fold models):**
+
+| arm | dev | test | dev rising / mean rise | test mean rise | on from start (dev, 5% time) |
+|---|---|---|---|---|---|
+| motion_sup | **0.698** | **0.625 ± 0.021** | 21 / 30, +0.170 | +0.134 | 0.00 |
+| motion_rank | 0.679 | 0.623 ± 0.047 | 20 / 30, +0.178 | +0.116 | 0.00 |
+| baseline_rank | 0.559 | 0.633 ± 0.083 | 19 / 30, +0.000 | +0.042 | 0.79 |
+| fused_motion | 0.619 | 0.511 ± 0.038 | 17 / 30, +0.052 | +0.027 | 0.76 |
+| vidmo_sup | 0.588 | 0.499 ± 0.060 | 18 / 30, +0.065 | −0.038 | 0.80 |
+| motion_scene_only | 0.487 | 0.542 ± 0.016 | — | — | 0.09 |
+| baseline_sup | 0.483 | 0.511 ± 0.058 | 16 / 30, −0.051 | −0.055 | 0.82 |
+| full_sup | 0.556 | 0.450 ± 0.098 | 21 / 30, +0.124 | +0.019 | 0.61 |
+
+What this shows:
+1. **As an alarm, movement alone fails**: it warns no more than its own
+   first-5-s reference and far less than the video models. Its score rises
+   within a video, but its level does not separate riot videos from calm
+   ones (a busy calm street can move more than a protest before a riot).
+2. **As a build-up signal, movement is the first input that holds up on both
+   splits**: `motion_sup` / `motion_rank` are above 0.5 on dev (0.70 / 0.68)
+   and test (0.63 / 0.62, small spread across fold models), never "on from
+   the start", with a positive mean rise on both. The test riots use the
+   official XD onsets, so this part does not depend on HIVAU's labels.
+3. Mixing movement into the video model (`vidmo_sup`) or fusing it
+   (`fused_motion`) loses the rise: the video part dominates.
+
+Not shown, and could explain the rise: (a) the person filming starting to
+move or run (camera features are inputs); (b) onset labels a little late, so
+the "last 10 s" already holds riot movement; (c) only 30 + 8 videos; one
+model per fold (3 fold models, not 3 seeds per fold). Step 5c (per-feature
+rise) and `motionnocam_sup` were added to check (a).
+
+**Status:** real; tagged as a first positive signal for build-up, not an
+early-warning result. Next: Step 5c + `motionfull_sup` / `motionnocam_sup`.
+
+---
+
+## 2026-12-16 — [MECHANICS CHECK] C8 follow-up: `motionfull_sup`, `motionnocam_sup`, Step 5c per-feature rise (synthetic)
+
+Not a research result. `motionfull_sup` = our escalation network (ordinal
+stages + comparison with the video's own past) on movement only, HIVAU
+labels; `motionnocam_sup` = plain network on movement without `cam_speed` /
+`cam_zoom`; Step 5c = within-video AUROC of each raw movement feature on dev
+(HIVAU onsets) and test (official onsets). On the synthetic set: only the 6
+new runs train; Step 5c recovers exactly the planted features (speed, p90,
+radial, swirl up to 0.79–0.999; coherence down to 0.02; unplanted ~0.5).
+
+**Status:** mechanics only. Real run pending.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

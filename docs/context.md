@@ -178,6 +178,14 @@ movement features to `CVPHG/motion_features/`; `escalation_hivau_cv.ipynb`
 then trains 3 motion arms (9 runs) and scores 2 post-hoc references.
 Mechanics-checked on synthetic data only.
 
+**Update 2026-12-16 — C8 first result.** Movement-only arms raise no usable
+alarms (absolute movement level does not separate riot from calm videos) but
+are the first arms with a within-video rise before onset on both dev and test
+(`motion_sup` 0.70 / 0.63, never on from start); mixing with video loses it.
+Possible confounds: camera operator motion, late onset labels, small n.
+Follow-up added (not yet run): Step 5c per-feature rise, `motionnocam_sup`,
+`motionfull_sup` (escalation net on movement).
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

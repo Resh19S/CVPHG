@@ -186,6 +186,12 @@ Possible confounds: camera operator motion, late onset labels, small n.
 Follow-up added (not yet run): Step 5c per-feature rise, `motionnocam_sup`,
 `motionfull_sup` (escalation net on movement).
 
+**Update 2026-12-17 — C8 follow-up.** The movement rise leans on camera
+motion: without camera features `motionnocam_sup` is 0.59 dev / 0.50 test;
+camera speed is the most consistent single riser. On handheld XD footage
+crowd and camera-operator movement cannot be separated; fixed-camera data is
+needed to test crowd movement. Next step not yet picked by the user.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

@@ -113,7 +113,12 @@ are compared with the same folds and scoring:
      Step 5c (which features rise), `motionnocam_sup` (camera check),
      `motionfull_sup` (compare-with-own-past design on movement). If the
      rise survives without camera features, next is an alarm built on
-     "movement relative to this scene's recent past" plus the scene model. Motion statistics over time
+     "movement relative to this scene's recent past" plus the scene model.
+   - **Follow-up result 2026-12-17:** the rise does not survive removing the
+     camera features on test (0.50); camera speed is the most consistent
+     riser. XD-Violence cannot separate crowd from camera-operator motion.
+     Open question for the user: fixed-camera data (e.g. CCTV-Fights,
+     MSV-PG) vs a steady-camera subset of XD vs writing up. Motion statistics over time
    (speed, divergence/turbulence, disorder); optical-flow code exists from
    the fusion era.
 

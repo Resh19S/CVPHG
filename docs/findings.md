@@ -1586,6 +1586,9 @@ rise) and `motionnocam_sup` were added to check (a).
 **Status:** real; tagged as a first positive signal for build-up, not an
 early-warning result. Next: Step 5c + `motionfull_sup` / `motionnocam_sup`.
 
+*Status update 2026-12-17:* without camera features the rise does not hold
+on test (0.50); see the 2026-12-17 entry. Not shown to be crowd movement.
+
 ---
 
 ## 2026-12-16 — [MECHANICS CHECK] C8 follow-up: `motionfull_sup`, `motionnocam_sup`, Step 5c per-feature rise (synthetic)
@@ -1599,6 +1602,52 @@ new runs train; Step 5c recovers exactly the planted features (speed, p90,
 radial, swirl up to 0.79–0.999; coherence down to 0.02; unplanted ~0.5).
 
 **Status:** mechanics only. Real run pending.
+
+---
+
+## 2026-12-17 — [REAL RESULT] C8 follow-up: the movement model's pre-riot rise leans on camera motion; without the camera features it does not hold on test
+
+Same notebook and scoring; new `motionfull_sup` (escalation network on
+movement), `motionnocam_sup` (movement minus `cam_speed` / `cam_zoom`), Step
+5c (each raw movement feature's within-video AUROC; dev 30 videos with HIVAU
+onsets, test 8 with official onsets).
+
+**Within-video AUROC (alarm), dev / test:** `motion_sup` 0.698 / 0.625 ±
+0.021 (previous entry); `motionnocam_sup` 0.586 / 0.496 ± 0.052;
+`motionfull_sup` 0.593 / 0.443 ± 0.022 (esc score 0.508 dev).
+**Warnings:** both new arms ~0 at 1–2 FA/h; at 5% calm time `motionnocam_sup`
+− `motion_sup` −0.04 [−0.09, −0.01] at >= 5 s; `motionfull_sup` −
+`motion_sup` 0.00 [−0.04, +0.04].
+
+**Step 5c, single features, dev / test (dev videos rising):** camera speed
+0.605 / 0.648 (19/30) — the most consistent riser; moving share 0.625 /
+0.629 (21/30); p90 speed 0.565 / 0.638; mean speed 0.574 / 0.621; direction
+entropy 0.587 / 0.601; speed variability 0.592 / 0.599; burst speed 0.583 /
+0.625; camera zoom 0.554 / 0.615; radial 0.497 / 0.559; swirl 0.573 / 0.486;
+coherence 0.517 / 0.405; spatial unevenness 0.486 / 0.355.
+
+What this shows:
+1. The rise in `motion_sup` depends substantially on the camera features:
+   remove them and it drops to 0.59 dev and 0.50 test (no rise).
+2. Individually, several crowd measures (moving share, speeds, direction
+   spread) rise mildly on both splits (0.57–0.64), about as much as camera
+   speed. But in handheld footage these are not clean of the camera: a
+   walking or running camera operator leaves parallax and blur that the
+   pan/zoom fit does not remove. On XD-Violence (mostly handheld, edited
+   YouTube footage) we cannot separate "the crowd starts moving" from "the
+   person filming starts moving".
+3. Our escalation design on movement (`motionfull_sup`) adds nothing.
+4. Practical consequence: a fixed surveillance camera has no operator
+   motion, so the clearest pre-riot movement signal found here would most
+   likely not be available on CCTV. Whether crowd movement itself rises
+   before riots needs fixed-camera footage with onset times.
+
+Limits: 30 + 8 videos; one model per fold; HIVAU train onsets unverified
+(test uses official onsets); single-feature AUROCs not corrected for 12
+comparisons.
+
+**Status:** real. Downgrades the previous entry's "first positive signal":
+the rise is not shown to be crowd movement.
 
 ---
 

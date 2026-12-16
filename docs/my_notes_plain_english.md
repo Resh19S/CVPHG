@@ -545,6 +545,27 @@ how much a scene moves varies a lot between places. Next we check it's
 the crowd and not the camera, and use it as 'more movement than this scene
 had a minute ago' instead of 'a lot of movement'."
 
+### Update 2026-12-17 — is the rise the crowd or the camera?
+
+- Mostly can't tell, and it leans on the camera. The single measure that
+  rises most reliably before a riot is **how much the camera moves**: the
+  person filming starts moving or running.
+- When we take the camera measures out, the movement model's rise
+  disappears on the official test riots (0.50 = no rise).
+- Some crowd measures (how much of the picture moves, how fast) do rise a
+  little, but in handheld phone footage they get mixed up with the filmer
+  walking or running, so we can't separate them.
+- Our "compare with its own past" design on movement didn't help either.
+- Why it matters: a fixed CCTV camera never moves, so this signal most
+  likely wouldn't exist there. The question "does the crowd's movement
+  change before a riot" needs fixed-camera footage, which XD-Violence
+  doesn't have.
+
+**How to say it out loud:** "The movement signal we found is mostly the
+person filming starting to move before the riot. That wouldn't exist on a
+fixed CCTV camera. Crowd movement itself might still rise, but this dataset
+(handheld YouTube footage) can't tell us, so we need fixed-camera footage."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

@@ -1467,6 +1467,46 @@ motion C8) and peaceful-crowd footage for false alarms.
 
 ---
 
+## 2026-12-16 — [MECHANICS CHECK] C8 crowd-movement features (`crowd_motion_extraction.ipynb`) and motion arms in `escalation_hivau_cv.ipynb` run on synthetic data
+
+Not a research result.
+
+**Extraction** (new notebook, CPU only, resumable, parallel per clip): for each
+existing 2 s video window (same start/end frames), ~5 frame pairs / s, 0.1 s
+apart, grey at 320 px width; dense optical flow (OpenCV Farneback); camera
+pan/zoom/rotation removed by a RANSAC similarity fit; pairs across editing
+cuts skipped (histogram or 32x18 layout correlation < 0.5). 12 numbers per
+window: camera speed / zoom; residual speed (mean, p90, its std, max p90);
+moving share; direction coherence; direction entropy; radial (away from /
+towards the moving area's centre); swirl; spatial unevenness. Cut counts are
+saved but not given to the models (footage-type cue).
+
+Synthetic dot-crowd videos (generated, mp4): still segment ~0 movement;
+one-way walk coherence ~0.7 vs swirl ~0.13; swirl 0.05 vs 0.002 for a walk;
+scatter radial +0.07 to +0.12 vs ~0 while walking; a camera pan shows as
+camera speed (0.08) and drops to ~0.006 after it stops; the cut is detected.
+Two design changes forced by the checks: (1) OpenCV DIS flow smeared moving
+dots onto the still background (background error 0.5–1.7 px vs 0.14–0.33 px
+for Farneback), so Farneback is used; (2) pixel-level divergence / curl
+cancel on individual moving objects, replaced by radial / swirl about the
+moving area's centre. Known limit: a dense crowd filling the frame and moving
+one way is indistinguishable from a camera pan (shows up as camera speed).
+Cost estimate from local timing (not measured on Colab): ~11 CPU-core-hours.
+
+**CV notebook:** arms `motion_sup`, `motion_rank` (plain network on movement
+only, HIVAU labels; + "score must rise"), `vidmo_sup` (video + movement);
+`motion_scene_only` (first-5-s reference on movement); `fused_motion`
+(sqrt(baseline_sup x motion_sup)). Movement inputs log-scaled, gaps
+forward-filled, standardised per fold on that fold's training clips. On the
+strong synthetic set with a planted pre-onset movement ramp and no clip-level
+offset: the 18 existing runs are reused, only the 9 motion runs train;
+motion arms find the ramp (within-video AUROC 0.999); `motion_scene_only`
+stays at chance (0.494–0.500). Numbers otherwise meaningless.
+
+**Status:** mechanics only. Real runs pending: extraction, then CV.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

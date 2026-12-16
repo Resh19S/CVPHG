@@ -101,7 +101,13 @@ are compared with the same folds and scoring:
 2. **Audio (C7)** — **DROPPED 2026-12-16** (PI decision, Geetanjali: "Considering the real world situation, i don't think we can as surveillance cameras usually don't have audio"). Not built; do not build. Original note: not built. Needs an audio-feature extraction notebook
    (per window, aligned to the video windows), then audio arms in the CV
    notebook. First check: XD-Violence clips on Drive carry audio tracks.
-3. **Crowd movement (C8)** — not built. Motion statistics over time
+3. **Crowd movement (C8)** — **built 2026-12-16, mechanics-checked on
+   synthetic data; real run pending.** `notebooks/crowd_motion_extraction.ipynb`
+   (CPU, ~11 core-hours estimated) -> `CVPHG/motion_features/`; then
+   `escalation_hivau_cv.ipynb` trains `motion_sup`, `motion_rank`, `vidmo_sup`
+   and scores `motion_scene_only`, `fused_motion`. Decision test: does a
+   movement arm beat `motion_scene_only` and show a within-video rise
+   (Step 5b) before the riot? Original note: not built. Motion statistics over time
    (speed, divergence/turbulence, disorder); optical-flow code exists from
    the fusion era.
 

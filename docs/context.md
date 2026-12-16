@@ -171,6 +171,13 @@ Remaining open directions: crowd movement (C8), peaceful-crowd data (D11,
 MSV-PG pending); on hold: B6, C9, D10. Waiting on the user's pick of what
 comes next.
 
+**Update 2026-12-16 — C8 crowd movement built.** User decision after Step 5b
+("first approach failed to surpass"): try crowd movement. New
+`notebooks/crowd_motion_extraction.ipynb` (CPU, resumable) writes per-window
+movement features to `CVPHG/motion_features/`; `escalation_hivau_cv.ipynb`
+then trains 3 motion arms (9 runs) and scores 2 post-hoc references.
+Mechanics-checked on synthetic data only.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

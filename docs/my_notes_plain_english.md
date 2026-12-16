@@ -488,6 +488,27 @@ We won't build the audio part. What's left from our list: crowd movement
 (how people move over time), and getting calm-crowd footage to test false
 alarms. Next step not picked yet.
 
+### Update 2026-12-16 — crowd movement (C8) built, not yet run
+
+- Our picture features look at one still frame per second, so they can't
+  see how people move. The new notebook measures movement in every 2-second
+  piece of video: how fast people move, whether they move together (a
+  march) or every which way, whether they scatter or bunch together,
+  whether they swirl, and how much of the picture is moving. It removes the
+  camera's own movement first, and skips editing cuts.
+- One honest limit: if a packed crowd fills the whole picture and everyone
+  moves the same way, that looks the same as the camera panning.
+- Then the same fair test as before: does a movement model warn earlier
+  than a "first 5 seconds" check, and does its score actually rise inside
+  the video before the riot?
+- Tested on fake videos only so far (moving dots).
+
+**How to say it out loud:** "The picture alone only recognised the type of
+footage, so we're now measuring how the crowd moves (speed, scattering,
+swirling, people moving together or not) and testing whether that rises
+before a riot. It's built and checked on synthetic videos; the real run is
+next."
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

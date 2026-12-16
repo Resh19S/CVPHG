@@ -480,6 +480,14 @@ dataset, gives recognition, not prediction. So the next step adds new
 information: sound, then crowd movement, plus calm crowd footage to test
 false alarms."
 
+### Update 2026-12-16 — sound is off the table
+
+Geetanjali ma'am decided against audio: real surveillance cameras usually
+don't record sound, so a system that needs it wouldn't work in practice.
+We won't build the audio part. What's left from our list: crowd movement
+(how people move over time), and getting calm-crowd footage to test false
+alarms. Next step not picked yet.
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a
@@ -492,7 +500,7 @@ false alarms."
   category still has no source.
 - We haven't touched fire / burning-vehicle detection at all yet — that's
   intentionally phase two, once riot detection itself is solid.
-- We haven't touched audio yet either — video only, for now.
+- Audio: dropped 2026-12-16 (PI: surveillance cameras usually have no audio). Video only.
 
 ### Next things to actually do
 

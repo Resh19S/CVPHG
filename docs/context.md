@@ -165,6 +165,12 @@ Working conclusion: video features on XD-Violence give recognition, not
 prediction. "Our model reads the build-up" is no longer supported. Next:
 audio (C7), crowd motion (C8), peaceful-crowd data.
 
+**Update 2026-12-16 — audio (C7) dropped.** PI decision: surveillance
+cameras usually have no audio, so audio is out of scope. No audio notebook.
+Remaining open directions: crowd movement (C8), peaceful-crowd data (D11,
+MSV-PG pending); on hold: B6, C9, D10. Waiting on the user's pick of what
+comes next.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

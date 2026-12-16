@@ -98,7 +98,7 @@ are compared with the same folds and scoring:
    - **Step 5b result 2026-12-15:** fair scoring -> trained arms tie
      `scene_only` at 5-10 s, trail at 30 s; no arm shows a reliable
      within-video rise. Workstream 1 closed; priority moves to audio (C7).
-2. **Audio (C7)** — not built. Needs an audio-feature extraction notebook
+2. **Audio (C7)** — **DROPPED 2026-12-16** (PI decision, Geetanjali: "Considering the real world situation, i don't think we can as surveillance cameras usually don't have audio"). Not built; do not build. Original note: not built. Needs an audio-feature extraction notebook
    (per window, aligned to the video windows), then audio arms in the CV
    notebook. First check: XD-Violence clips on Drive carry audio tracks.
 3. **Crowd movement (C8)** — not built. Motion statistics over time

@@ -509,6 +509,15 @@ swirling, people moving together or not) and testing whether that rises
 before a riot. It's built and checked on synthetic videos; the real run is
 next."
 
+### Update 2026-12-16 — movement measured for all 1385 videos
+
+- Done for every video, almost no gaps.
+- Riot videos have faster, more widespread, less orderly movement than
+  normal ones, but their **cameras also shake about twice as much**
+  (handheld phone footage vs steady film cameras). So this alone could
+  again just be "recognising the type of footage". The model test checks
+  that properly.
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

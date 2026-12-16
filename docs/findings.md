@@ -1507,6 +1507,28 @@ stays at chance (0.494–0.500). Numbers otherwise meaningless.
 
 ---
 
+## 2026-12-16 — [REAL RESULT] C8 movement features extracted for all 1385 clips; riot clips move more, and so do their cameras (descriptive, no model)
+
+`crowd_motion_extraction.ipynb` on Colab (High-RAM, 8 cores). All clips with
+video window features done: riot 384 train / 101 test, normal 600 train /
+300 test; 272,004 windows; windows without a usable frame pair 0.01–0.07%.
+
+Median over clips of each clip's mean (normal vs riot): camera speed 0.031 vs
+0.071 (2.3x); residual speed 0.045 vs 0.079; p90 speed 0.119 vs 0.195;
+moving share 0.34 vs 0.50; coherence 0.50 vs 0.45; direction entropy 0.67 vs
+0.73; swirl 0.016 vs 0.023; spatial unevenness 0.81 vs 0.73; radial ~0 both.
+
+What this shows: riot clips have more, faster, less orderly movement, **and
+much more camera movement**. Whole-clip averages mix three things: footage
+type (shaky handheld YouTube vs steady film camera), riot vs calm footage,
+and any pre-riot change. They are not evidence of early warning. The camera
+speed gap in particular is a likely footage-type cue, which
+`motion_scene_only` is there to measure.
+
+**Status:** real, descriptive only. Next: motion arms in `escalation_hivau_cv.ipynb`.
+
+---
+
 ## Known open issue carried across entries (not yet resolved)
 
 **Fighting-prompt calibration bias**, first observed 2026-09-11, confirmed

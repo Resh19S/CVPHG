@@ -566,6 +566,14 @@ person filming starting to move before the riot. That wouldn't exist on a
 fixed CCTV camera. Crowd movement itself might still rise, but this dataset
 (handheld YouTube footage) can't tell us, so we need fixed-camera footage."
 
+### Update 2026-12-18 — new goal: get a paper published
+
+Hith's view: we're not trying to discover something groundbreaking, we're
+trying to publish a paper so our names are in the literature. So from now
+on we pick work by "can this become an honest paper". Geetanjali ma'am's
+rule about not copying a published architecture still applies unless she
+says otherwise.
+
 ### What's still missing
 
 - XD-Violence request status update: the riot class (485 clips) and a

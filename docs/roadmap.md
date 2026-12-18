@@ -737,3 +737,14 @@ Also still open from the 2026-11-20 discussion, none built:
 Nothing above has been run or approved for compute spend — check with
 Geetanjali/Hith before committing time to any specific item. This list
 exists so ideas aren't lost between sessions, not as a committed plan.
+
+---
+
+## Goal change 2026-12-18 — aim for a publishable paper
+
+Hith (relayed by the user): the aim is a research paper in the literature
+for credibility and authorship, not a new discovery. From now on, choose
+work by what can be written up and published honestly. Candidate framing
+not yet decided by the user / PI. PI novelty rule still stands unless
+Geetanjali says otherwise.
+

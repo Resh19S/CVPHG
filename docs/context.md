@@ -192,6 +192,17 @@ camera speed is the most consistent single riser. On handheld XD footage
 crowd and camera-operator movement cannot be separated; fixed-camera data is
 needed to test crowd movement. Next step not yet picked by the user.
 
+**Update 2026-12-18 — project goal changed (Hith, relayed by the user).**
+The goal is now **a publishable research paper** ("we're not here to find
+something new, we're here to publish"), on whatever the work can honestly
+support. The PI's novelty rule (no published architecture, not a published
+architecture in a new combination) is not withdrawn by this; check with
+Geetanjali if a paper direction would conflict with it. The never-overclaim
+rule still applies to anything written for the paper. The user described the
+results to Hith as "mildly better"; the logged results (findings 2026-12-15 to
+2026-12-17) are mostly negative or unestablished, so any paper must state
+them as such.
+
 **How runs happen (workflow, not obvious from the code):** all real
 training/evaluation runs in Google Colab on Hith's subscription account,
 against Google Drive folder `MyDrive/CVPHG` (shared with that account, plus

@@ -748,3 +748,32 @@ work by what can be written up and published honestly. Candidate framing
 not yet decided by the user / PI. PI novelty rule still stands unless
 Geetanjali says otherwise.
 
+
+## Brainstorm 2026-12-19 — publishable now? datasets, new directions (web search only)
+
+**Publishable now (assessment, not a result):** an analysis paper on early
+riot warning on XD-Violence: footage-type shortcut (5 s scene-only reference
+>= trained arms), two metric artefacts (episode false-alarm count, pooled
+build-up AUROC), camera-operator confound in movement, plus the fair
+protocol and HIVAU-derived onsets. Needs before submission: 3 seeds per fold,
+HIVAU onset spot-check. Related work to position against (from search
+snippets, not read in full): scene-bias / hard-normal benchmarks for VAD
+detection (arXiv 2505.19022; 2608.11985; UMIL 2303.12369; CRCL 2503.18808);
+anticipation on XD-Violence, Normal-vs-Risky, 443 clips, reported ROC-AUC
+0.96 (arXiv 2609.40014) — a direct target for the scene-only control (how
+their Normal clips were chosen is unverified).
+
+**Datasets found (none downloaded):**
+- NTU CCTV-Fights: 1000 videos (280 CCTV), frame-level fight start/end,
+  7.2 GB; access possibly on request; licence restricts derivative
+  redistribution; must cite Perez, Kot, Rocha (ICASSP 2019).
+- DVD (arXiv 2506.05372, 2025): frame-level violence annotations incl.
+  crowd violence / riot clashes / protests turning violent; availability to
+  check.
+- CRxK (Sci. Reports 2025): re-enacted crimes, multi-view CCTV, normal set
+  taken 5 s before the crime event; access unknown.
+- PaSBench-Video (EMNLP 2026): 740 videos with frame-level risk onset,
+  causal warning protocol, on Hugging Face; not crowd scenes.
+- RiskCueBench, SPRINT (2026): risk-cue / proactive-hazard benchmarks, not
+  crowds.
+- Still: MSV-PG (pending), Lyon Festival of Lights, FDST (peaceful crowds).
